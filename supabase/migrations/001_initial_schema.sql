@@ -100,6 +100,7 @@ CREATE TABLE IF NOT EXISTS public.expenses (
   amount NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (amount >= 0),
   expense_date DATE NOT NULL DEFAULT CURRENT_DATE,
   payment_status TEXT NOT NULL DEFAULT 'Paid' CHECK (payment_status IN ('Paid', 'Pending')),
+  is_recurring BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -154,11 +155,28 @@ CREATE INDEX IF NOT EXISTS idx_rent_record_statement_id ON public.rent_record(st
 CREATE INDEX IF NOT EXISTS idx_rent_record_customer_id ON public.rent_record(customer_id);
 
 -- ============================================================================
--- SAFE UPGRADE & MIGRATION FROM EARLIER DASHBOARDS JSONB COLUMNS
+-- SAFE UPGRADE, COLUMN RESTORATION & MIGRATION FROM EARLIER JSONB COLUMNS
 -- ============================================================================
 ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';
 ALTER TABLE public.dashboards ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';
-ALTER TABLE public.expenses DROP COLUMN IF EXISTS is_recurring;
+
+ALTER TABLE public.expenses ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.expenses ADD COLUMN IF NOT EXISTS property_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.expenses ADD COLUMN IF NOT EXISTS is_recurring BOOLEAN NOT NULL DEFAULT false;
+
+ALTER TABLE public.maintenance_requests ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.maintenance_requests ADD COLUMN IF NOT EXISTS property_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.maintenance_requests ADD COLUMN IF NOT EXISTS cost NUMERIC(12,2);
+
+ALTER TABLE public.rent_record ADD COLUMN IF NOT EXISTS owner_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.rent_record ADD COLUMN IF NOT EXISTS property_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.rent_record ADD COLUMN IF NOT EXISTS tenant_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.rent_record ADD COLUMN IF NOT EXISTS tenant_name_snapshot TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.rent_record ADD COLUMN IF NOT EXISTS advance_applied NUMERIC(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE public.rent_record ADD COLUMN IF NOT EXISTS outstanding_balance NUMERIC(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE public.rent_record ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'Unpaid';
+ALTER TABLE public.rent_record ADD COLUMN IF NOT EXISTS notes TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.rent_record ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
 
 UPDATE public.properties p
 SET customer_name = c.name
@@ -178,7 +196,7 @@ BEGIN
   ) THEN
     INSERT INTO public.expenses (
       id, statement_id, customer_id, property_id, customer_name, property_name,
-      description, category, amount, expense_date, payment_status, created_at
+      description, category, amount, expense_date, payment_status, is_recurring, created_at
     )
     SELECT
       COALESCE(NULLIF(elem->>'id', '')::uuid, gen_random_uuid()),
@@ -192,6 +210,7 @@ BEGIN
       COALESCE((elem->>'amount')::numeric, 0),
       COALESCE(NULLIF(elem->>'expense_date', '')::date, CURRENT_DATE),
       CASE WHEN elem->>'payment_status' = 'Pending' THEN 'Pending' ELSE 'Paid' END,
+      COALESCE((elem->>'is_recurring')::boolean, false),
       COALESCE(NULLIF(elem->>'created_at', '')::timestamptz, d.created_at)
     FROM public.dashboards d
     CROSS JOIN LATERAL jsonb_array_elements(COALESCE(d.expenses, '[]'::jsonb)) AS elem
