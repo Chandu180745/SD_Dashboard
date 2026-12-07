@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Owner Dashboard · Property Management</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f3;--panel:#fff;--ink:#1d2433;--mute:#667085;--line:#e3e6e2;--brand:#2f3f8f;--brand-ink:#fff;--ok:#1f7a4d;--warn:#b7791f;--bad:#b42318;--track:#e8eaf3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--panel:#1b202b;--ink:#eceff5;--mute:#98a2b3;--line:#2b3240;--brand:#8c9bff;--brand-ink:#11142a;--ok:#5fd29a;--warn:#e9b44c;--bad:#ff8f84;--track:#2a3045;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--panel:#1b202b;--ink:#eceff5;--mute:#98a2b3;--line:#2b3240;--brand:#8c9bff;--brand-ink:#11142a;--ok:#5fd29a;--warn:#e9b44c;--bad:#ff8f84;--track:#2a3045;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 48px}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+h1{font:700 30px/1.1 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+select:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+.kpi{padding:18px 20px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi small{color:var(--mute);display:block;margin-bottom:4px}
+.kpi b{font:700 28px/1.1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em}
+.kpi.net b{color:var(--brand)}
+.kpi span{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+section.full{grid-column:1/-1}
+h2{font:700 18px/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row p{margin:0}.row .m{color:var(--mute);font-size:13px}
+button{font:inherit;font-weight:500;cursor:pointer;border-radius:8px;border:1px solid var(--brand);background:transparent;color:var(--brand);padding:6px 14px}
+button:hover{background:var(--brand);color:var(--brand-ink)}
+.empty{color:var(--mute);margin:0}
+.prop{padding:12px 0;border-top:1px solid var(--line)}
+.prop:first-of-type{border-top:0;padding-top:0}
+.prop .top{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:4px}
+.tag{font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;border:1px solid currentColor}
+.paid{color:var(--ok)}.part{color:var(--warn)}.due{color:var(--bad)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:0 8px 8px 0}
+td{padding:9px 8px 9px 0;border-top:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right;padding-right:0}
+tfoot td{font-weight:600}
+.note{color:var(--mute);font-size:13px;margin-top:20px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1 id="hello">Owner dashboard</h1>
+    <p class="sub" id="period"></p>
+  </div>
+  <div class="ctrl">
+    <select id="owner" aria-label="Choose owner"></select>
+    <select id="month" aria-label="Choose month"></select>
+  </div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="grid">
+  <section><h2>Needs your action</h2><div id="actions"></div></section>
+  <section><h2>Maintenance requests</h2><div id="maint"></div></section>
+  <section class="full"><h2>Rent by property</h2><div id="props"></div></section>
+  <section class="full"><h2>Expenses this month</h2><div class="scroll" id="exp"></div></section>
+</div>
+<p class="note">Sample data for illustration. Management fee is 8% of rent collected.</p>
+</div>
+
+<script>
+const FEE = 0.08;
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+// Sample data: replace with your real clients. Each month holds one record per property.
+const DATA = {
+  "Ravi Kumar": {
+    note: "Owner based in Dubai",
+    props: ["Flat 402, KPHB, Kukatpally", "Villa 12, Gachibowli", "Flat 3B, Kondapur"],
+    months: {
+      "November 2026": {
+        rent: [[24000, 24000], [65000, 65000], [32000, 16000]],
+        tenants: ["Anil M.", "Priya S.", "Farhan K."],
+        exp: [["Flat 402", "Water heater repair", 3800], ["Villa 12", "Garden and pest control", 4500], ["Flat 3B", "Painting touch-up", 7200]],
+        actions: [["Sign lease renewal for Flat 3B", "Sign lease"], ["Approve AC servicing quote, Villa 12 (₹2,400)", "Approve"]],
+        maint: [["Leaking tap, Flat 402", "Fixed on 2 Dec"], ["AC not cooling, Villa 12", "Awaiting your approval"], ["Balcony door lock, Flat 3B", "Technician booked for 8 Dec"]]
+      },
+      "October 2026": {
+        rent: [[24000, 24000], [65000, 65000], [32000, 32000]],
+        tenants: ["Anil M.", "Priya S.", "Farhan K."],
+        exp: [["Flat 402", "Society maintenance", 6000], ["Villa 12", "Electrical repair", 2800]],
+        actions: [], maint: [["Ceiling fan noise, Flat 3B", "Fixed on 14 Oct"]]
+      }
+    }
+  },
+  "Meena Reddy": {
+    note: "Owner based in Hyderabad",
+    props: ["Apartment 1204, Miyapur", "Independent house, Warangal"],
+    months: {
+      "November 2026": {
+        rent: [[28000, 28000], [18000, 0]],
+        tenants: ["Suresh B.", "Lakshmi D."],
+        exp: [["Apartment 1204", "Deep cleaning", 2500], ["Warangal house", "Roof leak repair", 9800]],
+        actions: [["Review rent reminder for Warangal house", "Send reminder"]],
+        maint: [["Roof leak, Warangal house", "Repair completed 28 Nov"]]
+      },
+      "October 2026": {
+        rent: [[28000, 28000], [18000, 18000]],
+        tenants: ["Suresh B.", "Lakshmi D."],
+        exp: [["Apartment 1204", "Lift AMC share", 3200]],
+        actions: [], maint: []
+      }
+    }
+  }
+};
+const $ = id => document.getElementById(id);
+const done = {}; // action items marked done this session
+const ownerSel = $("owner"), monthSel = $("month");
+Object.keys(DATA).forEach(o => ownerSel.add(new Option(o, o)));
+function fillMonths(){
+  monthSel.innerHTML = "";
+  Object.keys(DATA[ownerSel.value].months).forEach(m => monthSel.add(new Option(m, m)));
+}
+function esc(s){return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function render(){
+  const o = ownerSel.value, m = monthSel.value, d = DATA[o].months[m];
+  const due = d.rent.reduce((a, r) => a + r[0], 0);
+  const got = d.rent.reduce((a, r) => a + r[1], 0);
+  const spend = d.exp.reduce((a, e) => a + e[2], 0);
+  const fee = got * FEE, net = got - fee - spend;
+  $("hello").textContent = "Hello, " + o.split(" ")[0];
+  $("period").textContent = m + " · " + DATA[o].props.length + " properties";
+  const pct = due ? Math.round(got / due * 100) : 0;
+  $("kpis").innerHTML =
+    `<div class="kpi"><small>Rent collected</small><b>${inr(got)}</b><span>${pct}% of ${inr(due)} due</span></div>` +
+    `<div class="kpi"><small>Expenses</small><b>${inr(spend)}</b><span>${d.exp.length} items</span></div>` +
+    `<div class="kpi"><small>Management fee</small><b>${inr(fee)}</b><span>8% of rent collected</span></div>` +
+    `<div class="kpi net"><small>Payout to you</small><b>${inr(net)}</b><span>Collected − fee − expenses</span></div>`;
+  const key = o + m;
+  done[key] = done[key] || [];
+  const open = d.actions.map((a, i) => [a, i]).filter(x => !done[key].includes(x[1]));
+  $("actions").innerHTML = open.length
+    ? open.map(([a, i]) => `<div class="row"><p>${esc(a[0])}</p><button data-i="${i}">${esc(a[1])}</button></div>`).join("")
+    : `<p class="empty">Nothing needs your action right now.</p>`;
+  $("actions").querySelectorAll("button").forEach(b => b.onclick = () => { done[key].push(+b.dataset.i); render(); });
+  $("maint").innerHTML = d.maint.length
+    ? d.maint.map(r => `<div class="row"><p>${esc(r[0])}<br><span class="m">${esc(r[1])}</span></p></div>`).join("")
+    : `<p class="empty">No open requests for this month.</p>`;
+  $("props").innerHTML = d.rent.map((r, i) => {
+    const p = r[0] ? Math.round(r[1] / r[0] * 100) : 0;
+    const cls = p >= 100 ? "paid" : p > 0 ? "part" : "due";
+    const lbl = p >= 100 ? "Paid" : p > 0 ? "Part paid" : "Unpaid";
+    return `<div class="prop"><div class="top"><div><b>${esc(DATA[o].props[i])}</b><br><span class="m" style="color:var(--mute);font-size:13px">Tenant: ${esc(d.tenants[i])} · ${inr(r[1])} of ${inr(r[0])}</span></div><span class="tag ${cls}">${lbl}</span></div><div class="bar" role="img" aria-label="${p}% collected"><i style="width:${p}%"></i></div></div>`;
+  }).join("");
+  $("exp").innerHTML = `<table><thead><tr><th>Property</th><th>Description</th><th>Cost</th></tr></thead><tbody>` +
+    d.exp.map(e => `<tr><td>${esc(e[0])}</td><td>${esc(e[1])}</td><td>${inr(e[2])}</td></tr>`).join("") +
+    `</tbody><tfoot><tr><td colspan="2">Total</td><td>${inr(spend)}</td></tr></tfoot></table>`;
+}
+ownerSel.onchange = () => { fillMonths(); render(); };
+monthSel.onchange = render;
+fillMonths(); render();
+</script>
+</body>
+</html>

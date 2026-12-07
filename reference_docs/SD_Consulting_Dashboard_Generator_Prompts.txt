@@ -1,0 +1,479 @@
+PROPERTY OWNER DASHBOARD GENERATOR
+ANTIGRAVITY DEVELOPMENT PROMPTS
+
+==============================================================================
+PROMPT 1 — COMPLETE WEBSITE DEVELOPMENT PROMPT
+==============================================================================
+
+# Build a Property Owner Dashboard Generator
+
+Build a simple, professional, fully functional web application called Property Owner Dashboard Generator.
+
+## 1. PROJECT OBJECTIVE
+
+This is a private, admin-only website for managing property owner information and generating monthly property management dashboard reports in PDF format.
+
+This is NOT a customer-facing website, public property portal, or full-scale property management CRM.
+
+Only the administrator will use this application.
+
+The primary purpose is to eliminate repetitive manual work when preparing monthly property owner dashboards.
+
+The administrator should be able to:
+1. Create and save customer profiles.
+2. Add multiple properties under each customer.
+3. Save tenant information.
+4. Select an existing customer.
+5. Select a reporting month.
+6. Enter monthly rent collections.
+7. Enter expenses.
+8. Manually enter the management fee.
+9. Update maintenance requests.
+10. Add pending action items.
+11. Preview the completed dashboard.
+12. Generate and download a professional PDF.
+13. Access previously generated reports whenever required.
+
+## 2. REFERENCE FILES – VERY IMPORTANT
+
+Two reference files are provided:
+- Property Owner Dashboard.html
+- Property Owner Dashboard.md
+
+Study both files carefully before implementation.
+
+The existing HTML is the primary functional and visual reference.
+
+Do not replace its dashboard concept with a generic dashboard template.
+
+Retain the following sections:
+1. Owner Dashboard Header
+2. Customer Selection
+3. Month Selection
+4. Four Financial Summary Cards
+5. Needs Your Action
+6. Maintenance Requests
+7. Rent by Property
+8. Expenses This Month
+
+Retain the existing calculation logic wherever appropriate, except for the management fee, which must now be manually entered by the administrator.
+
+The original HTML contains illustrative data for Ravi Kumar and Meena Reddy. Their October and November 2026 records demonstrate how customer and monthly selection should work. Use this as optional demo/seed data. Do not hardcode customer data into the frontend.
+
+## 3. APPLICATION NAVIGATION
+
+Keep the application extremely simple. Create four main navigation sections:
+
+### A. Overview
+Display:
+- Total customers.
+- Total properties.
+- Reports generated.
+- Latest generated reports.
+- Quick access to create a new report.
+
+### B. Customers
+Allow the administrator to:
+- Add customers.
+- Edit customer details.
+- View customer profiles.
+- Add multiple properties.
+- Add and edit tenant details.
+- View previous monthly records.
+- View generated reports.
+
+### C. Create Dashboard
+This is the primary working section. Provide a guided data-entry interface to prepare a customer's monthly dashboard.
+
+### D. Saved Reports
+Display all previously generated reports. Allow the administrator to:
+- Search by customer.
+- Filter by month and year.
+- Preview reports.
+- Download PDFs.
+- Regenerate reports from saved data.
+
+## 4. CUSTOMER MANAGEMENT
+
+Create a customer registration form.
+
+Fields:
+- Customer ID (automatically generated).
+- Customer name.
+- Email address.
+- Phone number.
+- Address.
+- Additional notes.
+
+Every customer must have a separate profile.
+
+A customer can have multiple properties.
+
+Customer and property information must be permanently saved and reused across reporting months.
+
+## 5. PROPERTY MANAGEMENT
+
+Allow adding multiple properties under a customer.
+
+Fields:
+- Property name.
+- Property address.
+- Property type.
+- Monthly rent.
+- Security deposit.
+- Property status.
+- Additional notes.
+
+Each property must have its own tenant and monthly rent records.
+
+## 6. TENANT INFORMATION
+
+For every property, allow the administrator to enter:
+- Tenant name.
+- Phone number.
+- Email address.
+- Monthly rent.
+- Lease start date.
+- Lease end date.
+- Tenant status.
+
+Preserve previous tenancy records when tenants change.
+
+## 7. MONTHLY DASHBOARD DATA ENTRY
+
+When creating a report:
+1. Select the customer.
+2. Select the reporting month and year.
+3. Automatically retrieve the customer's previously saved property and tenant information.
+
+The monthly data-entry interface must contain:
+
+### Section 1: Rent Collection
+Display an editable table with:
+- Property name.
+- Tenant name.
+- Rent due.
+- Amount collected.
+- Outstanding balance.
+- Payment status.
+
+Allow rent collections to be entered separately for each property. Support partial payments and multiple transactions against the same monthly rent. Calculate outstanding amounts automatically.
+
+Payment statuses:
+- Paid.
+- Partially Paid.
+- Unpaid.
+
+### Section 2: Expenses
+Allow adding multiple expenses.
+
+Fields:
+- Property.
+- Expense description.
+- Amount.
+- Expense date.
+- Category.
+- Payment status.
+- Optional receipt/document.
+
+Display expenses in a table and automatically calculate total expenses.
+
+### Section 3: Management Fee
+Allow the administrator to manually enter the management fee amount for the selected customer and month.
+
+Do not automatically calculate an 8% management fee. The fee must be independently configurable every month.
+
+### Section 4: Maintenance Requests
+Allow adding multiple maintenance records.
+
+Fields:
+- Property.
+- Issue description.
+- Current status.
+- Estimated cost.
+- Actual cost.
+- Completion date.
+- Notes.
+
+### Section 5: Needs Your Action
+Allow adding action items such as:
+- Sign lease renewal.
+- Approve maintenance.
+- Review rent reminder.
+- Confirm payment.
+- Other administrative actions.
+
+Each action must have:
+- Description.
+- Action button label.
+- Status.
+- Optional due date.
+
+Allow marking actions as completed and save completion status permanently.
+
+### Section 6: Additional Notes
+Provide a notes field for important information that should appear in the generated report.
+
+## 8. AUTOMATIC FINANCIAL CALCULATIONS
+
+Use these formulas:
+
+- Rent Collected = Sum of all payments received during the reporting month.
+- Rent Due = Sum of monthly rent due across applicable properties.
+- Outstanding Rent = Rent Due - Rent Collected, subject to applicable advance payments.
+- Total Expenses = Sum of expenses marked as paid.
+- Management Fee = Amount manually entered by the administrator.
+- Owner Payout = Rent Collected - Total Expenses - Management Fee.
+- Collection Percentage = (Rent Collected / Rent Due) × 100.
+
+All amounts must be displayed in Indian Rupees using Indian number formatting (₹ and locale en-IN).
+
+Calculations must update immediately when financial entries are changed.
+
+Prevent negative or invalid financial inputs and clearly handle overpayments and adjustments.
+
+## 9. DASHBOARD PREVIEW
+
+Create a separate preview page that reproduces the original HTML dashboard.
+
+Retain its overall visual language:
+- Light background.
+- White dashboard cards.
+- Navy/blue accent colour as a reference only; the final SD Consulting brand palette specified separately must take precedence.
+- Clean typography.
+- Rounded sections.
+- Minimal and professional appearance.
+- Responsive layout.
+
+The dashboard must contain:
+- Header with owner's name, reporting month and year, and number of properties.
+- Four financial cards: Rent Collected, Expenses, Management Fee, Payout to Owner.
+- Needs Your Action.
+- Maintenance Requests.
+- Rent by Property.
+- Expenses This Month.
+
+For Rent by Property, display property name, tenant name, amount collected, amount due, collection progress and payment status.
+
+For Expenses, display property, expense description, cost and total expenses.
+
+Add a professional company header and footer to the report.
+
+The preview must use real database information, not sample or placeholder data.
+
+## 10. PDF GENERATION
+
+Create a high-quality PDF from the dashboard preview.
+
+The PDF must:
+- Preserve the dashboard design.
+- Display the selected customer's details and reporting month.
+- Include all financial summary cards.
+- Include property-wise rent information.
+- Include expense details.
+- Include maintenance requests.
+- Include action items.
+- Include additional notes where available.
+
+Use clean page breaks. Prevent tables from being cut off. Support multiple properties and long expense lists across multiple pages. Use A4 page size.
+
+Provide a clear Download PDF button.
+
+Use descriptive filenames, such as:
+Ravi_Kumar_December_2026_Dashboard.pdf
+
+Save the generated PDF and associate it with its customer and monthly report record.
+
+## 11. PERMANENT DATA STORAGE
+
+Use Supabase PostgreSQL.
+
+Create appropriate relational tables for:
+- Customers.
+- Properties.
+- Tenants.
+- Tenancies.
+- Monthly rent records.
+- Rent payments.
+- Monthly statements.
+- Expenses.
+- Maintenance requests.
+- Action items.
+- Documents.
+- Generated reports.
+- Notifications.
+
+Use UUID primary keys and proper foreign-key relationships.
+
+Every financial record must be associated with its customer, property and reporting period wherever applicable.
+
+Implement Row Level Security and restrict access to the authorised administrator.
+
+Never store important information only in React state or browser memory.
+
+All records must remain available after refreshing or reopening the website.
+
+## 12. MONTHLY RECORD REUSE
+
+When the administrator selects an existing customer and starts a new reporting month:
+- Automatically retrieve the customer's properties.
+- Retrieve their current tenants.
+- Retrieve their existing property details.
+- Prepopulate applicable monthly rent amounts.
+- Allow updating information where necessary.
+
+Provide a Duplicate Previous Month option.
+
+Copy reusable property, tenant and recurring expense information only when appropriate.
+
+Never duplicate previous rent payments, completed action items, one-time expenses or management fees as new transactions.
+
+Never overwrite previous monthly statements.
+
+Each month must have an independent historical record.
+
+## 13. DOCUMENTS AND NOTIFICATIONS
+
+Keep these features lightweight.
+
+Allow optional document uploads for:
+- Rental agreements.
+- Expense receipts.
+- Maintenance bills.
+- Other relevant property documents.
+
+Use private Supabase Storage.
+
+Include a simple admin notification section for:
+- Pending rent.
+- Upcoming lease expiry.
+- Incomplete monthly reports.
+- Missing management fee.
+- Pending maintenance.
+
+Email reminders can be added through an email service.
+
+Do not implement customer login or customer notifications.
+
+## 14. TECHNOLOGY STACK
+
+Frontend:
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- Lucide icons.
+
+Backend and database:
+- Supabase PostgreSQL.
+- Supabase Auth for administrator login.
+- Supabase Storage.
+- Supabase Edge Functions where required.
+
+PDF:
+- Playwright or another reliable HTML-to-PDF solution.
+
+## 15. DESIGN REQUIREMENTS
+
+The application must be simple and fast to operate.
+
+Do not overcrowd the interface. Avoid unnecessary charts, complex analytics and excessive navigation.
+
+Prioritise:
+- Easy data entry.
+- Minimal clicks.
+- Editable tables.
+- Clear financial calculations.
+- Reusable customer information.
+- Reliable PDF generation.
+
+Use confirmation dialogs before deleting important records. Show success and error messages. Provide loading states and empty states. Make the application responsive for desktop and mobile.
+
+## 16. DEVELOPMENT INSTRUCTIONS
+
+Build the application in logical phases.
+
+Phase 1: Project setup, admin authentication, database and navigation.
+Phase 2: Customer, property and tenant management.
+Phase 3: Monthly rent collection, expenses and manual management fee.
+Phase 4: Dashboard preview using the supplied HTML as the reference.
+Phase 5: PDF generation and saved reports.
+Phase 6: Document uploads, notifications, testing and deployment.
+
+Do not create a static UI demonstration.
+
+Every form, button, dropdown, table and calculation must work.
+
+Do not leave placeholder functionality.
+
+Implement database migrations and environment configuration.
+
+Test the complete workflow using the sample data from the supplied HTML.
+
+Before declaring the project complete, verify:
+1. Multiple customers can be created.
+2. Each customer can have multiple properties.
+3. Monthly information is saved correctly.
+4. Previous months remain accessible.
+5. Management fees are manually configurable.
+6. All calculations are correct.
+7. Dashboard preview displays the correct customer information.
+8. PDFs generate correctly.
+9. Previously generated reports remain downloadable.
+10. Data remains available after refreshing the application.
+
+FINAL OBJECTIVE:
+
+Build a simple, reliable internal tool that allows one administrator to prepare professional property owner dashboard PDFs for multiple customers with minimal repetitive work.
+
+The administrator should be able to select a customer, select a month, update the necessary information, preview the dashboard and download the PDF in just a few minutes.
+
+Do not turn this project into a large property management CRM. Keep it focused on making monthly dashboard report generation effortless.
+
+
+==============================================================================
+PROMPT 2 — OFFICIAL SD CONSULTING COLOUR THEME
+==============================================================================
+
+## OFFICIAL BRAND COLOUR THEME – SD CONSULTING
+
+Use the following three colours as the mandatory colour palette throughout the entire Property Owner Dashboard Generator.
+
+1. Forest Green: #173F35 (--sd-forest)
+2. Ivory: #F4F0E6 (--sd-ivory)
+3. Bronze: #A77B4F (--sd-bronze)
+
+### Design implementation
+
+- Sidebar: Forest Green (#173F35).
+- Main application background: Ivory (#F4F0E6).
+- Content cards: White or subtle warm ivory.
+- Primary buttons: Forest Green with ivory text.
+- Secondary buttons: Bronze accents.
+- Main headings: Forest Green.
+- Icons and decorative highlights: Bronze.
+- Borders: Soft beige tones.
+- Tables: Ivory/white alternating surfaces.
+- Active navigation: Subtle bronze indicator.
+- Hover effects: Slightly lighter forest-green shades.
+
+### Design philosophy
+
+The overall appearance must be elegant, minimal, premium and professional.
+
+The application should resemble a high-end property consultancy management tool rather than a generic SaaS dashboard.
+
+Use the colour palette consistently across:
+- Admin overview.
+- Customer management.
+- Property management.
+- Monthly data-entry forms.
+- Owner dashboard previews.
+- PDF reports.
+- Buttons, navigation, tables and notifications.
+
+Do not introduce unrelated bright colours or change the official three brand colours.
+
+Use readable contrast and restrained bronze accents. Do not overuse gradients, shadows or decorative elements.
+
+The generated customer dashboard PDFs must follow the same SD Consulting branding and colour identity.
