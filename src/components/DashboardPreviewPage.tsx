@@ -323,7 +323,7 @@ export function DashboardPreviewPage({
       ) : (
         <article
           ref={sheetRef}
-          className="print-sheet sd-page-enter mx-auto max-w-[1040px] border-2 border-sd-forest bg-sd-ivory-soft p-6 shadow-[8px_8px_0px_rgba(23,63,53,0.12)] sm:p-8"
+          className="print-sheet mx-auto max-w-[1040px] border-2 border-sd-forest bg-sd-ivory-soft p-6 shadow-[8px_8px_0px_rgba(23,63,53,0.12)] sm:p-8"
         >
           {/* Official Forest Green Architectural Letterhead (Minimal bronze micro-accent) */}
           <div className="print-break-inside-avoid mb-5 border-b-2 border-sd-forest bg-sd-forest px-6 py-5 text-sd-ivory">
@@ -528,7 +528,7 @@ export function DashboardPreviewPage({
             </section>
 
             {/* 5. Rent by Property */}
-            <section className="sd-scroll-reveal border border-sd-border bg-white p-5 md:col-span-2">
+            <section className="border border-sd-border bg-white p-5 md:col-span-2">
               <h2 className="mb-3 flex items-center gap-2 border-b border-sd-ivory pb-2 font-display text-base font-bold uppercase tracking-wide text-sd-forest">
                 <span className="inline-block h-2 w-2 bg-sd-forest" aria-hidden="true" />
                 Rent by property
@@ -590,7 +590,7 @@ export function DashboardPreviewPage({
             </section>
 
             {/* 6. Expenses This Month */}
-            <section className="sd-scroll-reveal border border-sd-border bg-white p-5 md:col-span-2">
+            <section className="border border-sd-border bg-white p-5 md:col-span-2">
               <h2 className="mb-3 flex items-center gap-2 border-b border-sd-ivory pb-2 font-display text-base font-bold uppercase tracking-wide text-sd-forest">
                 <span className="inline-block h-2 w-2 bg-sd-forest" aria-hidden="true" />
                 Expenses this month
@@ -666,7 +666,7 @@ export function DashboardPreviewPage({
 
             {/* 7. Additional Notes */}
             {snapshot.statement.additional_notes?.trim() && (
-              <section className="print-break-inside-avoid sd-scroll-reveal border border-sd-border bg-white p-5 md:col-span-2">
+              <section className="print-break-inside-avoid border border-sd-border bg-white p-5 md:col-span-2">
                 <h2 className="mb-2 flex items-center gap-2 border-b border-sd-ivory pb-2 font-display text-base font-bold uppercase tracking-wide text-sd-forest">
                   <span className="inline-block h-2 w-2 bg-sd-forest" aria-hidden="true" />
                   Additional Notes &amp; Advisory Remarks

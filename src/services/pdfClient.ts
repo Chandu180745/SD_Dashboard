@@ -50,8 +50,40 @@ export async function generateBrowserPdfBlob(element: HTMLElement): Promise<Blob
   const canvas = await html2canvas(element, {
     scale: 2,
     useCORS: true,
-    backgroundColor: '#FAF8F3',
+    backgroundColor: '#FFFFFF',
     logging: false,
+    onclone: (clonedDoc, clonedElement) => {
+      const style = clonedDoc.createElement('style');
+      style.textContent = `
+        *, *::before, *::after {
+          animation: none !important;
+          animation-timeline: auto !important;
+          transition: none !important;
+        }
+        .sd-page-enter,
+        .sd-scroll-reveal,
+        .print-sheet {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      `;
+      clonedDoc.head.appendChild(style);
+      let ancestor = clonedElement.parentElement;
+      while (ancestor) {
+        ancestor.style.opacity = '1';
+        ancestor.style.transform = 'none';
+        ancestor.style.animation = 'none';
+        ancestor = ancestor.parentElement;
+      }
+      clonedElement.style.opacity = '1';
+      clonedElement.style.transform = 'none';
+      clonedElement.style.animation = 'none';
+      clonedElement.querySelectorAll<HTMLElement>('.sd-page-enter, .sd-scroll-reveal').forEach((node) => {
+        node.style.opacity = '1';
+        node.style.transform = 'none';
+        node.style.animation = 'none';
+      });
+    },
   });
 
   const pdf = new jsPDF({

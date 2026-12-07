@@ -357,6 +357,13 @@ dialog::backdrop {
     display: none !important;
   }
 
+  .sd-page-enter,
+  .sd-scroll-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .print-sheet {
     box-shadow: none !important;
     border: none !important;
