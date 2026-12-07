@@ -126,7 +126,6 @@ export interface Expense {
   expense_date: string;
   category: string;
   payment_status: ExpensePaymentStatus;
-  is_recurring: boolean;
   receipt_document_id: string | null;
   created_at: string;
   updated_at: string;

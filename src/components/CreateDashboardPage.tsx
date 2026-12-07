@@ -90,7 +90,6 @@ export function CreateDashboardPage({
   const [expDate, setExpDate] = useState('');
   const [expCat, setExpCat] = useState('Repairs');
   const [expStatus, setExpStatus] = useState<'Paid' | 'Pending'>('Paid');
-  const [expRecurring, setExpRecurring] = useState(false);
   const [expFile, setExpFile] = useState<File | null>(null);
 
   // Maintenance form
@@ -213,7 +212,7 @@ export function CreateDashboardPage({
       await onRefreshPortfolio();
       onToast(
         'success',
-        `Copied ${res.copiedRecurringExpenses} recurring expense(s) and ${res.carriedPendingActions} pending action(s) from previous month.`
+        `Carried forward ${res.carriedPendingActions} pending action(s) from previous month.`
       );
     } catch (err) {
       onToast('error', err instanceof Error ? err.message : 'Duplicate previous month failed');
@@ -311,7 +310,6 @@ export function CreateDashboardPage({
         expense_date: cleanDate,
         category: cleanCat,
         payment_status: cleanStatus,
-        is_recurring: expRecurring,
       });
       if (expFile) {
         await service.uploadDocument({
@@ -326,7 +324,6 @@ export function CreateDashboardPage({
       }
       setExpDesc('');
       setExpAmount('');
-      setExpRecurring(false);
       setExpFile(null);
       await loadBundle();
       await onRefreshPortfolio();
@@ -1098,16 +1095,7 @@ export function CreateDashboardPage({
                   onChange={(e) => setExpFile(e.target.files?.[0] ?? null)}
                 />
               </div>
-              <div className="flex items-end justify-between gap-2 sm:col-span-2">
-                <label className="flex items-center gap-1.5 text-xs text-sd-forest">
-                  <input
-                    type="checkbox"
-                    checked={expRecurring}
-                    onChange={(e) => setExpRecurring(e.target.checked)}
-                    className="accent-sd-forest"
-                  />
-                  Recurring monthly
-                </label>
+              <div className="flex items-end justify-end gap-2 sm:col-span-2">
                 <button type="submit" disabled={busyAction} className="sd-btn-primary text-xs">
                   <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
                   Add Expense
@@ -1138,11 +1126,6 @@ export function CreateDashboardPage({
                         </th>
                         <td className="px-3 py-2 text-xs">
                           {exp.description}
-                          {exp.is_recurring && (
-                            <span className="ml-2 rounded bg-sd-ivory px-1.5 py-0.5 text-[10px] font-semibold text-sd-forest">
-                              Recurring
-                            </span>
-                          )}
                         </td>
                         <td className="px-3 py-2 text-xs text-sd-muted">
                           {exp.category} · {exp.expense_date}

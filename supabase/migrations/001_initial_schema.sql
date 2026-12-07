@@ -100,7 +100,6 @@ CREATE TABLE IF NOT EXISTS public.expenses (
   amount NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (amount >= 0),
   expense_date DATE NOT NULL DEFAULT CURRENT_DATE,
   payment_status TEXT NOT NULL DEFAULT 'Paid' CHECK (payment_status IN ('Paid', 'Pending')),
-  is_recurring BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -159,6 +158,7 @@ CREATE INDEX IF NOT EXISTS idx_rent_record_customer_id ON public.rent_record(cus
 -- ============================================================================
 ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';
 ALTER TABLE public.dashboards ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.expenses DROP COLUMN IF EXISTS is_recurring;
 
 UPDATE public.properties p
 SET customer_name = c.name
@@ -178,7 +178,7 @@ BEGIN
   ) THEN
     INSERT INTO public.expenses (
       id, statement_id, customer_id, property_id, customer_name, property_name,
-      description, category, amount, expense_date, payment_status, is_recurring, created_at
+      description, category, amount, expense_date, payment_status, created_at
     )
     SELECT
       COALESCE(NULLIF(elem->>'id', '')::uuid, gen_random_uuid()),
@@ -192,7 +192,6 @@ BEGIN
       COALESCE((elem->>'amount')::numeric, 0),
       COALESCE(NULLIF(elem->>'expense_date', '')::date, CURRENT_DATE),
       CASE WHEN elem->>'payment_status' = 'Pending' THEN 'Pending' ELSE 'Paid' END,
-      COALESCE((elem->>'is_recurring')::boolean, false),
       COALESCE(NULLIF(elem->>'created_at', '')::timestamptz, d.created_at)
     FROM public.dashboards d
     CROSS JOIN LATERAL jsonb_array_elements(COALESCE(d.expenses, '[]'::jsonb)) AS elem
