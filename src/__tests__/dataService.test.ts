@@ -241,6 +241,7 @@ describe('End-to-End QA Suite: Customer, Property, Tenancy, Monthly Ledger & Ale
       expense_date: '2026-11-12',
       category: 'Repairs',
       payment_status: 'Paid',
+      is_recurring: false,
     });
 
     await service.addExpense({
@@ -252,6 +253,7 @@ describe('End-to-End QA Suite: Customer, Property, Tenancy, Monthly Ledger & Ale
       expense_date: '2026-11-14',
       category: 'Painting',
       payment_status: 'Pending',
+      is_recurring: false,
     });
 
     const finalized = await service.updateStatementMeta(bundle.statement.id, {
@@ -312,6 +314,7 @@ describe('End-to-End QA Suite: Customer, Property, Tenancy, Monthly Ledger & Ale
       expense_date: '2026-11-05',
       category: 'Society Charges',
       payment_status: 'Paid',
+      is_recurring: true,
     });
     await service.addExpense({
       statement_id: nov.statement.id,
@@ -322,6 +325,7 @@ describe('End-to-End QA Suite: Customer, Property, Tenancy, Monthly Ledger & Ale
       expense_date: '2026-11-12',
       category: 'Repairs',
       payment_status: 'Paid',
+      is_recurring: false,
     });
     const doneAct = await service.addActionItem({
       statement_id: nov.statement.id,
@@ -342,12 +346,14 @@ describe('End-to-End QA Suite: Customer, Property, Tenancy, Monthly Ledger & Ale
     });
 
     const dup = await service.duplicateFromPreviousMonth(owner.id, 12, 2026);
-    expect(dup).toEqual({ carriedPendingActions: 1 });
+    expect(dup).toEqual({ copiedRecurringExpenses: 1, carriedPendingActions: 1 });
 
     const dec = await service.getOrCreateStatementBundle(owner.id, 12, 2026);
     expect(dec.statement.management_fee).toBe(0); // never copies management fee
     expect(dec.rentPayments).toHaveLength(0); // never copies rent payments
-    expect(dec.expenses).toHaveLength(0);
+    expect(dec.expenses).toHaveLength(1);
+    expect(dec.expenses[0].description).toBe('Society maintenance');
+    expect(dec.expenses[0].payment_status).toBe('Pending'); // reset to Pending
     expect(dec.actionItems).toHaveLength(1);
     expect(dec.actionItems[0].description).toBe('Sign renewal');
 

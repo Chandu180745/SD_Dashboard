@@ -141,6 +141,7 @@ interface SupabaseExpenseRow {
   amount: number;
   expense_date: string;
   payment_status: Expense['payment_status'];
+  is_recurring: boolean;
   created_at: string;
 }
 
@@ -301,6 +302,7 @@ function mapExpenseRow(e: SupabaseExpenseRow): Expense {
     expense_date: e.expense_date,
     category: e.category || 'Other',
     payment_status: e.payment_status || 'Paid',
+    is_recurring: Boolean(e.is_recurring),
     receipt_document_id: null,
     created_at: e.created_at,
     updated_at: e.created_at,
@@ -1810,6 +1812,7 @@ export class DashboardDataService {
     expense_date: string;
     category: string;
     payment_status: Expense['payment_status'];
+    is_recurring: boolean;
     receipt_document_id?: string | null;
   }): Promise<Expense> {
     const cleanDesc = sanitizeText(input.description, 220);
@@ -1825,6 +1828,7 @@ export class DashboardDataService {
       expense_date: sanitizeDateInput(input.expense_date) ?? now.slice(0, 10),
       category: sanitizeAllowedValue(input.category, ALLOWED_EXPENSE_CATEGORIES, 'Other'),
       payment_status: sanitizeAllowedValue(input.payment_status, ALLOWED_EXPENSE_STATUSES, 'Paid'),
+      is_recurring: Boolean(input.is_recurring),
       receipt_document_id: input.receipt_document_id ?? null,
       created_at: now,
       updated_at: now,
@@ -1856,6 +1860,7 @@ export class DashboardDataService {
         amount: exp.amount,
         expense_date: exp.expense_date,
         payment_status: exp.payment_status,
+        is_recurring: exp.is_recurring,
         created_at: exp.created_at,
       })
       .select()
@@ -1870,7 +1875,7 @@ export class DashboardDataService {
     patch: Partial<
       Pick<
         Expense,
-        'property_id' | 'description' | 'amount' | 'expense_date' | 'category' | 'payment_status'
+        'property_id' | 'description' | 'amount' | 'expense_date' | 'category' | 'payment_status' | 'is_recurring'
       >
     >
   ): Promise<void> {
@@ -1889,6 +1894,7 @@ export class DashboardDataService {
       ...(patch.payment_status !== undefined
         ? { payment_status: sanitizeAllowedValue(patch.payment_status, ALLOWED_EXPENSE_STATUSES, 'Paid') }
         : {}),
+      ...(patch.is_recurring !== undefined ? { is_recurring: Boolean(patch.is_recurring) } : {}),
     };
 
     if (this.mode === 'local-preview') {
@@ -2187,7 +2193,7 @@ export class DashboardDataService {
     customerId: string,
     targetMonth: number,
     targetYear: number
-  ): Promise<{ carriedPendingActions: number }> {
+  ): Promise<{ copiedRecurringExpenses: number; carriedPendingActions: number }> {
     const prev = getPreviousMonthYear(targetMonth, targetYear);
     const targetBundle = await this.getOrCreateStatementBundle(customerId, targetMonth, targetYear);
 
@@ -2200,7 +2206,41 @@ export class DashboardDataService {
         throw new Error(`No statement found for ${formatPeriodLabel(prev.month, prev.year)}.`);
       }
 
+      const prevRecurring = s.expenses.filter(
+        (e) => e.statement_id === prevStmt.id && e.is_recurring
+      );
+      const existingDescSet = new Set(
+        s.expenses
+          .filter((e) => e.statement_id === targetBundle.statement.id)
+          .map((e) => `${e.property_id}:${e.description.toLowerCase()}`)
+      );
+
+      let copiedRecurringExpenses = 0;
       const now = new Date().toISOString();
+      const defaultDate = `${targetYear}-${String(targetMonth).padStart(2, '0')}-05`;
+
+      for (const exp of prevRecurring) {
+        const key = `${exp.property_id}:${exp.description.toLowerCase()}`;
+        if (!existingDescSet.has(key)) {
+          s.expenses.push({
+            id: uuid(),
+            statement_id: targetBundle.statement.id,
+            customer_id: customerId,
+            property_id: exp.property_id,
+            description: exp.description,
+            amount: exp.amount,
+            expense_date: defaultDate,
+            category: exp.category,
+            payment_status: 'Pending',
+            is_recurring: true,
+            receipt_document_id: null,
+            created_at: now,
+            updated_at: now,
+          });
+          copiedRecurringExpenses += 1;
+        }
+      }
+
       const prevPendingActions = s.actionItems.filter(
         (a) => a.statement_id === prevStmt.id && a.status === 'pending'
       );
@@ -2231,7 +2271,7 @@ export class DashboardDataService {
 
       saveLocalStore(s);
       await this.recalculateStatementTotals(targetBundle.statement.id);
-      return { carriedPendingActions };
+      return { copiedRecurringExpenses, carriedPendingActions };
     }
 
     const db = this.db;
@@ -2249,8 +2289,51 @@ export class DashboardDataService {
     }
 
     const prevDash = prevDashData as SupabaseDashboardRow;
-    const targetDash = await this.fetchSupabaseDashboard(targetBundle.statement.id);
+    const [targetDash, prevExpRes, curExpRes] = await Promise.all([
+      this.fetchSupabaseDashboard(targetBundle.statement.id),
+      db
+        .from('expenses')
+        .select('*')
+        .eq('statement_id', prevDash.id)
+        .eq('is_recurring', true),
+      db
+        .from('expenses')
+        .select('property_id, description')
+        .eq('statement_id', targetBundle.statement.id),
+    ]);
+    if (prevExpRes.error) throw new Error(prevExpRes.error.message);
+    if (curExpRes.error) throw new Error(curExpRes.error.message);
+
+    const prevRecurring = (prevExpRes.data ?? []) as SupabaseExpenseRow[];
+    const curExpenses = (curExpRes.data ?? []) as Array<{ property_id: string; description: string }>;
+    const existingExpKeys = new Set(
+      curExpenses.map((e) => `${e.property_id}:${e.description.toLowerCase()}`)
+    );
     const now = new Date().toISOString();
+    const defaultDate = `${targetYear}-${String(targetMonth).padStart(2, '0')}-05`;
+
+    const newExpenseRows: Array<Omit<SupabaseExpenseRow, 'created_at'> & { created_at: string }> = [];
+    for (const exp of prevRecurring) {
+      const key = `${exp.property_id}:${exp.description.toLowerCase()}`;
+      if (!existingExpKeys.has(key)) {
+        newExpenseRows.push({
+          id: uuid(),
+          statement_id: targetDash.id,
+          customer_id: customerId,
+          property_id: exp.property_id,
+          customer_name: targetDash.customer_name || exp.customer_name || '',
+          property_name: exp.property_name || '',
+          description: exp.description,
+          category: exp.category,
+          amount: Number(exp.amount) || 0,
+          expense_date: defaultDate,
+          payment_status: 'Pending',
+          is_recurring: true,
+          created_at: now,
+        });
+      }
+    }
+    const copiedRecurringExpenses = newExpenseRows.length;
 
     const prevPendingActs = (prevDash.action_items ?? []).filter((a) => a.status === 'pending');
     const curActions = [...(targetDash.action_items ?? [])];
@@ -2275,6 +2358,11 @@ export class DashboardDataService {
       }
     }
 
+    if (newExpenseRows.length > 0) {
+      const { error: expInsErr } = await db.from('expenses').insert(newExpenseRows);
+      if (expInsErr) throw new Error(expInsErr.message);
+    }
+
     if (carriedPendingActions > 0) {
       const { error: upErr } = await db
         .from('dashboards')
@@ -2283,7 +2371,7 @@ export class DashboardDataService {
       if (upErr) throw new Error(upErr.message);
     }
 
-    return { carriedPendingActions };
+    return { copiedRecurringExpenses, carriedPendingActions };
   }
 
   // --------------------------------------------------------------------------
@@ -2718,6 +2806,7 @@ export class DashboardDataService {
           amount: e.amount,
           expense_date: e.expense_date,
           payment_status: e.payment_status,
+          is_recurring: e.is_recurring,
           created_at: e.created_at,
         }))
       );

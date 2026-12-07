@@ -148,17 +148,17 @@ BEGIN
   -- 4. Expenses
   INSERT INTO public.expenses (
     id, statement_id, customer_id, property_id, customer_name, property_name,
-    description, category, amount, expense_date, payment_status
+    description, category, amount, expense_date, payment_status, is_recurring
   )
   VALUES
-    ('80000000-0000-4000-8000-000000000001', v_ravi_oct, v_ravi, v_ravi_p1, 'Ravi Kumar', 'Flat 402, KPHB, Kukatpally', 'Society maintenance', 'Society Charges', 6000, '2026-10-08', 'Paid'),
-    ('80000000-0000-4000-8000-000000000002', v_ravi_oct, v_ravi, v_ravi_p2, 'Ravi Kumar', 'Villa 12, Gachibowli', 'Electrical repair', 'Repairs', 2800, '2026-10-12', 'Paid'),
-    ('80000000-0000-4000-8000-000000000003', v_ravi_nov, v_ravi, v_ravi_p1, 'Ravi Kumar', 'Flat 402, KPHB, Kukatpally', 'Water heater repair', 'Plumbing & Appliances', 3800, '2026-11-09', 'Paid'),
-    ('80000000-0000-4000-8000-000000000004', v_ravi_nov, v_ravi, v_ravi_p2, 'Ravi Kumar', 'Villa 12, Gachibowli', 'Garden and pest control', 'Upkeep', 4500, '2026-11-15', 'Paid'),
-    ('80000000-0000-4000-8000-000000000005', v_ravi_nov, v_ravi, v_ravi_p3, 'Ravi Kumar', 'Flat 3B, Kondapur', 'Painting touch-up', 'Painting', 7200, '2026-11-21', 'Paid'),
-    ('80000000-0000-4000-8000-000000000006', v_meena_oct, v_meena, v_meena_p1, 'Meena Reddy', 'Apartment 1204, Miyapur', 'Lift AMC share', 'Society Charges', 3200, '2026-10-15', 'Paid'),
-    ('80000000-0000-4000-8000-000000000007', v_meena_nov, v_meena, v_meena_p1, 'Meena Reddy', 'Apartment 1204, Miyapur', 'Deep cleaning', 'Upkeep', 2500, '2026-11-11', 'Paid'),
-    ('80000000-0000-4000-8000-000000000008', v_meena_nov, v_meena, v_meena_p2, 'Meena Reddy', 'Independent house, Warangal', 'Roof leak repair', 'Repairs', 9800, '2026-11-26', 'Paid');
+    ('80000000-0000-4000-8000-000000000001', v_ravi_oct, v_ravi, v_ravi_p1, 'Ravi Kumar', 'Flat 402, KPHB, Kukatpally', 'Society maintenance', 'Society Charges', 6000, '2026-10-08', 'Paid', true),
+    ('80000000-0000-4000-8000-000000000002', v_ravi_oct, v_ravi, v_ravi_p2, 'Ravi Kumar', 'Villa 12, Gachibowli', 'Electrical repair', 'Repairs', 2800, '2026-10-12', 'Paid', false),
+    ('80000000-0000-4000-8000-000000000003', v_ravi_nov, v_ravi, v_ravi_p1, 'Ravi Kumar', 'Flat 402, KPHB, Kukatpally', 'Water heater repair', 'Plumbing & Appliances', 3800, '2026-11-09', 'Paid', false),
+    ('80000000-0000-4000-8000-000000000004', v_ravi_nov, v_ravi, v_ravi_p2, 'Ravi Kumar', 'Villa 12, Gachibowli', 'Garden and pest control', 'Upkeep', 4500, '2026-11-15', 'Paid', true),
+    ('80000000-0000-4000-8000-000000000005', v_ravi_nov, v_ravi, v_ravi_p3, 'Ravi Kumar', 'Flat 3B, Kondapur', 'Painting touch-up', 'Painting', 7200, '2026-11-21', 'Paid', false),
+    ('80000000-0000-4000-8000-000000000006', v_meena_oct, v_meena, v_meena_p1, 'Meena Reddy', 'Apartment 1204, Miyapur', 'Lift AMC share', 'Society Charges', 3200, '2026-10-15', 'Paid', true),
+    ('80000000-0000-4000-8000-000000000007', v_meena_nov, v_meena, v_meena_p1, 'Meena Reddy', 'Apartment 1204, Miyapur', 'Deep cleaning', 'Upkeep', 2500, '2026-11-11', 'Paid', false),
+    ('80000000-0000-4000-8000-000000000008', v_meena_nov, v_meena, v_meena_p2, 'Meena Reddy', 'Independent house, Warangal', 'Roof leak repair', 'Repairs', 9800, '2026-11-26', 'Paid', false);
 
   -- 5. Maintenance Requests
   INSERT INTO public.maintenance_requests (
