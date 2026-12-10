@@ -3,11 +3,29 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light dark;
+
+  /* Light Mode Palette Tokens */
+  --sd-forest-rgb: 23 63 53;
+  --sd-forest-light-rgb: 34 89 75;
+  --sd-forest-dark-rgb: 15 43 36;
+  --sd-ivory-rgb: 244 240 230;
+  --sd-ivory-soft-rgb: 250 248 243;
+  --sd-surface-rgb: 255 255 255;
+  --sd-bronze-rgb: 167 123 79;
+  --sd-bronze-light-rgb: 192 150 107;
+  --sd-bronze-soft-rgb: 237 228 214;
+  --sd-border-rgb: 214 207 193;
+  --sd-ink-rgb: 20 30 27;
+  --sd-muted-rgb: 82 96 91;
+
   --sd-forest: #173F35;
   --sd-forest-light: #22594B;
   --sd-forest-dark: #0F2B24;
   --sd-ivory: #F4F0E6;
   --sd-ivory-soft: #FAF8F3;
+  --sd-surface: #FFFFFF;
+  --sd-surface-alt: #F7F4EC;
   --sd-sage-line: #D4CFC3;
   --sd-bronze: #A77B4F;
   --sd-bronze-light: #B88F65;
@@ -15,20 +33,161 @@
   --sd-border: #CFC9BC;
   --sd-ink: #131D1A;
   --sd-muted: #55635E;
+
+  --sd-btn-primary-bg: #173F35;
+  --sd-btn-primary-hover: #22594B;
+  --sd-btn-primary-fg: #F4F0E6;
+
+  --sd-brand-panel-bg: #173F35;
+  --sd-brand-panel-dark: #0F2B24;
+  --sd-brand-panel-border: #286454;
+  --sd-brand-panel-fg: #F4F0E6;
+  --sd-brand-panel-muted: #C6D5CF;
+
+  --sd-badge-ok-bg: #EDF5F1;
+  --sd-badge-ok-fg: #173F35;
+  --sd-badge-ok-border: #173F35;
+  --sd-badge-warn-bg: #FBF4EA;
+  --sd-badge-warn-fg: #7D5224;
+  --sd-badge-warn-border: #A77B4F;
+  --sd-badge-bad-bg: #FDF0F0;
+  --sd-badge-bad-fg: #8E2A2B;
+  --sd-badge-bad-border: #C44546;
+
+  --sd-grid-line: rgba(23, 63, 53, 0.036);
+  --sd-card-shadow: 3px 3px 0px rgba(23, 63, 53, 0.07);
+  --sd-card-hover-shadow: 5px 5px 0px rgba(23, 63, 53, 0.14);
+  --sd-header-bg: rgba(255, 255, 255, 0.9);
+
+  accent-color: #173F35;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --sd-forest-rgb: 74 194 158;
+    --sd-forest-light-rgb: 36 69 59;
+    --sd-forest-dark-rgb: 12 24 21;
+    --sd-ivory-rgb: 12 19 17;
+    --sd-ivory-soft-rgb: 18 29 26;
+    --sd-surface-rgb: 23 36 32;
+    --sd-bronze-rgb: 212 168 119;
+    --sd-bronze-light-rgb: 227 186 141;
+    --sd-bronze-soft-rgb: 44 36 27;
+    --sd-border-rgb: 42 62 56;
+    --sd-ink-rgb: 236 242 239;
+    --sd-muted-rgb: 154 176 168;
+
+    --sd-forest: #4AC29E;
+    --sd-forest-light: #24453B;
+    --sd-forest-dark: #0C1815;
+    --sd-ivory: #0C1311;
+    --sd-ivory-soft: #121D1A;
+    --sd-surface: #172420;
+    --sd-surface-alt: #1C2C27;
+    --sd-sage-line: #2A3E38;
+    --sd-bronze: #D4A877;
+    --sd-bronze-light: #E3BA8D;
+    --sd-bronze-soft: #2C241B;
+    --sd-border: #2A3E38;
+    --sd-ink: #ECF2EF;
+    --sd-muted: #9AB0A8;
+
+    --sd-btn-primary-bg: #36B38D;
+    --sd-btn-primary-hover: #47C7A0;
+    --sd-btn-primary-fg: #081511;
+
+    --sd-brand-panel-bg: #112A24;
+    --sd-brand-panel-dark: #0B1B17;
+    --sd-brand-panel-border: #245247;
+    --sd-brand-panel-fg: #ECF2EF;
+    --sd-brand-panel-muted: #A9C2B9;
+
+    --sd-badge-ok-bg: #133128;
+    --sd-badge-ok-fg: #6CE0BC;
+    --sd-badge-ok-border: #36B38D;
+    --sd-badge-warn-bg: #2E2316;
+    --sd-badge-warn-fg: #F0C086;
+    --sd-badge-warn-border: #C4935B;
+    --sd-badge-bad-bg: #351819;
+    --sd-badge-bad-fg: #F59A9B;
+    --sd-badge-bad-border: #C45354;
+
+    --sd-grid-line: rgba(74, 194, 158, 0.045);
+    --sd-card-shadow: 3px 3px 0px rgba(0, 0, 0, 0.35);
+    --sd-card-hover-shadow: 5px 5px 0px rgba(74, 194, 158, 0.14);
+    --sd-header-bg: rgba(15, 25, 22, 0.9);
+
+    accent-color: #4AC29E;
+  }
+}
+
+:root[data-theme="dark"],
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --sd-forest-rgb: 74 194 158;
+  --sd-forest-light-rgb: 36 69 59;
+  --sd-forest-dark-rgb: 12 24 21;
+  --sd-ivory-rgb: 12 19 17;
+  --sd-ivory-soft-rgb: 18 29 26;
+  --sd-surface-rgb: 23 36 32;
+  --sd-bronze-rgb: 212 168 119;
+  --sd-bronze-light-rgb: 227 186 141;
+  --sd-bronze-soft-rgb: 44 36 27;
+  --sd-border-rgb: 42 62 56;
+  --sd-ink-rgb: 236 242 239;
+  --sd-muted-rgb: 154 176 168;
+
+  --sd-forest: #4AC29E;
+  --sd-forest-light: #24453B;
+  --sd-forest-dark: #0C1815;
+  --sd-ivory: #0C1311;
+  --sd-ivory-soft: #121D1A;
+  --sd-surface: #172420;
+  --sd-surface-alt: #1C2C27;
+  --sd-sage-line: #2A3E38;
+  --sd-bronze: #D4A877;
+  --sd-bronze-light: #E3BA8D;
+  --sd-bronze-soft: #2C241B;
+  --sd-border: #2A3E38;
+  --sd-ink: #ECF2EF;
+  --sd-muted: #9AB0A8;
+
+  --sd-btn-primary-bg: #36B38D;
+  --sd-btn-primary-hover: #47C7A0;
+  --sd-btn-primary-fg: #081511;
+
+  --sd-brand-panel-bg: #112A24;
+  --sd-brand-panel-dark: #0B1B17;
+  --sd-brand-panel-border: #245247;
+  --sd-brand-panel-fg: #ECF2EF;
+  --sd-brand-panel-muted: #A9C2B9;
+
+  --sd-badge-ok-bg: #133128;
+  --sd-badge-ok-fg: #6CE0BC;
+  --sd-badge-ok-border: #36B38D;
+  --sd-badge-warn-bg: #2E2316;
+  --sd-badge-warn-fg: #F0C086;
+  --sd-badge-warn-border: #C4935B;
+  --sd-badge-bad-bg: #351819;
+  --sd-badge-bad-fg: #F59A9B;
+  --sd-badge-bad-border: #C45354;
+
+  --sd-grid-line: rgba(74, 194, 158, 0.045);
+  --sd-card-shadow: 3px 3px 0px rgba(0, 0, 0, 0.35);
+  --sd-card-hover-shadow: 5px 5px 0px rgba(74, 194, 158, 0.14);
+  --sd-header-bg: rgba(15, 25, 22, 0.9);
+
+  accent-color: #4AC29E;
+}
+
+:root[data-theme="light"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
 }
 
 @layer base {
   * {
     border-radius: 0px !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-  }
-
-  *::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
   }
 
   html {
@@ -37,6 +196,7 @@
     color: var(--sd-ink);
     scroll-behavior: smooth;
     overflow-x: clip;
+    scrollbar-color: var(--sd-muted) var(--sd-ivory-soft);
   }
 
   body {
@@ -59,7 +219,7 @@
   input:user-invalid,
   select:user-invalid,
   textarea:user-invalid {
-    border-color: #8E2A2B;
+    border-color: var(--sd-badge-bad-border);
   }
 }
 
@@ -72,23 +232,23 @@ dialog:modal {
   border-top: 4px solid var(--sd-forest);
   border-radius: 0px;
   padding: 0;
-  background: #ffffff;
+  background: var(--sd-surface);
   color: var(--sd-ink);
-  box-shadow: 10px 10px 0px rgba(23, 63, 53, 0.16);
+  box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.28);
   max-width: min(94vw, 620px);
   width: 100%;
   transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 dialog::backdrop {
-  background: rgba(15, 43, 36, 0.6);
-  backdrop-filter: blur(3px);
+  background: rgba(8, 16, 14, 0.7);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
 /* ==========================================================================
-   ARCHITECTURAL CARDS & INTERACTIVE BUTTONS (Forest + Ivory dominant)
+   ARCHITECTURAL CARDS & INTERACTIVE BUTTONS (Light + Dark Adaptive)
    ========================================================================== */
 .table-wrapper {
   overflow-x: auto;
@@ -98,24 +258,54 @@ dialog::backdrop {
 
 .sd-card {
   position: relative;
-  background-color: #ffffff;
+  background-color: var(--sd-surface);
   border: 1px solid var(--sd-border);
-  box-shadow: 3px 3px 0px rgba(23, 63, 53, 0.06);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--sd-card-shadow);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
 }
 
 .sd-card-hover:hover {
   border-color: var(--sd-forest);
-  box-shadow: 5px 5px 0px rgba(23, 63, 53, 0.12);
+  box-shadow: var(--sd-card-hover-shadow);
   transform: translateY(-2px);
 }
 
 .sd-card-accent {
   position: relative;
-  background-color: #ffffff;
+  background-color: var(--sd-surface);
   border: 1px solid var(--sd-border);
   border-top: 3px solid var(--sd-forest);
-  box-shadow: 4px 4px 0px rgba(23, 63, 53, 0.09);
+  box-shadow: var(--sd-card-shadow);
+}
+
+.sd-brand-panel {
+  background-color: var(--sd-brand-panel-bg);
+  color: var(--sd-brand-panel-fg);
+  border-color: var(--sd-brand-panel-border);
+}
+
+.sd-brand-panel-dark {
+  background-color: var(--sd-brand-panel-dark);
+  color: var(--sd-brand-panel-fg);
+  border-color: var(--sd-brand-panel-border);
+}
+
+.sd-badge-ok {
+  background-color: var(--sd-badge-ok-bg);
+  color: var(--sd-badge-ok-fg);
+  border-color: var(--sd-badge-ok-border);
+}
+
+.sd-badge-warn {
+  background-color: var(--sd-badge-warn-bg);
+  color: var(--sd-badge-warn-fg);
+  border-color: var(--sd-badge-warn-border);
+}
+
+.sd-badge-bad {
+  background-color: var(--sd-badge-bad-bg);
+  color: var(--sd-badge-bad-fg);
+  border-color: var(--sd-badge-bad-border);
 }
 
 /* Precision architectural corner bracket micro-interaction */
@@ -151,7 +341,7 @@ dialog::backdrop {
 
 .sd-input {
   width: 100%;
-  background-color: #ffffff;
+  background-color: var(--sd-surface);
   border: 1px solid var(--sd-border);
   padding: 0.55rem 0.75rem;
   font-size: 0.9rem;
@@ -161,7 +351,7 @@ dialog::backdrop {
 
 .sd-input:focus {
   border-color: var(--sd-forest);
-  background-color: #FFFEFC;
+  background-color: var(--sd-surface-alt);
   outline: none;
   box-shadow: inset 3px 0 0 var(--sd-forest);
 }
@@ -173,17 +363,18 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: var(--sd-forest);
-  color: var(--sd-ivory);
+  background-color: var(--sd-btn-primary-bg);
+  color: var(--sd-btn-primary-fg);
   font-weight: 600;
   letter-spacing: 0.03em;
   padding: 0.55rem 1.15rem;
-  border: 1px solid var(--sd-forest);
+  border: 1px solid var(--sd-btn-primary-bg);
   transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
 }
 
 .sd-btn-primary:hover:not(:disabled) {
-  background-color: var(--sd-forest-light);
+  background-color: var(--sd-btn-primary-hover);
+  border-color: var(--sd-btn-primary-hover);
   box-shadow: 3px 3px 0px rgba(23, 63, 53, 0.25);
   transform: translate(-1px, -1px);
 }
@@ -203,7 +394,7 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: #ffffff;
+  background-color: var(--sd-surface);
   color: var(--sd-forest);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -248,9 +439,38 @@ dialog::backdrop {
 /* Subtle architectural grid backdrop */
 .sd-editorial-grid {
   background-image:
-    linear-gradient(to right, rgba(23, 63, 53, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 63, 53, 0.032) 1px, transparent 1px);
+    linear-gradient(to right, var(--sd-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sd-grid-line) 1px, transparent 1px);
   background-size: 36px 36px;
+}
+
+/* Official A4 Print/PDF Sheet: locked light scheme regardless of page dark mode */
+.print-sheet {
+  color-scheme: only light;
+  --sd-forest-rgb: 23 63 53;
+  --sd-forest-light-rgb: 34 89 75;
+  --sd-forest-dark-rgb: 15 43 36;
+  --sd-ivory-rgb: 244 240 230;
+  --sd-ivory-soft-rgb: 250 248 243;
+  --sd-surface-rgb: 255 255 255;
+  --sd-bronze-rgb: 167 123 79;
+  --sd-bronze-light-rgb: 192 150 107;
+  --sd-bronze-soft-rgb: 237 228 214;
+  --sd-border-rgb: 214 207 193;
+  --sd-ink-rgb: 19 29 26;
+  --sd-muted-rgb: 74 88 83;
+  --sd-forest: #173F35;
+  --sd-forest-light: #22594B;
+  --sd-forest-dark: #0F2B24;
+  --sd-ivory: #F4F0E6;
+  --sd-ivory-soft: #FAF8F3;
+  --sd-surface: #FFFFFF;
+  --sd-border: #D6CFC1;
+  --sd-ink: #131D1A;
+  --sd-muted: #4A5853;
+  background-color: #FFFFFF;
+  color: #131D1A;
+  accent-color: #173F35;
 }
 
 /* ==========================================================================

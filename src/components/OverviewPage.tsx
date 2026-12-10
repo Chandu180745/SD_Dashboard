@@ -1,16 +1,20 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   Bell,
   Building2,
   Check,
+  CheckCircle2,
   Download,
   Eye,
   FilePlus2,
   FileSpreadsheet,
+  IndianRupee,
   Mail,
   RotateCcw,
   Sparkles,
+  TrendingUp,
   Users,
 } from 'lucide-react';
 import { formatINR } from '../utils/financials';
@@ -68,6 +72,7 @@ export function OverviewPage({
   onSendEmailDigest,
 }: OverviewPageProps) {
   const [confirmClear, setConfirmClear] = useState(false);
+  const [matrixFilter, setMatrixFilter] = useState<'all' | 'attention' | 'ready'>('all');
   const customerMap = useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
   const latestReports = generatedReports.slice(0, 5);
 
@@ -75,10 +80,16 @@ export function OverviewPage({
     const due = statements.reduce((s, st) => s + (Number(st.total_rent_due) || 0), 0);
     const got = statements.reduce((s, st) => s + (Number(st.total_rent_collected) || 0), 0);
     const payout = statements.reduce((s, st) => s + (Number(st.owner_payout) || 0), 0);
+    const paidExp = statements.reduce((s, st) => s + (Number(st.total_expenses) || 0), 0);
     const pct = due > 0 ? Math.min(100, Math.round((got / due) * 100)) : 0;
-    const filledBlocks = Math.round((pct / 100) * 12);
-    return { due, got, payout, pct, filledBlocks };
-  }, [statements]);
+    const occupied = properties.filter((p) => p.status === 'Occupied').length;
+    const vacant = properties.filter((p) => p.status === 'Vacant').length;
+    const maintenance = properties.filter((p) => p.status === 'Under Maintenance').length;
+    const monthlyRentRoll = properties
+      .filter((p) => p.status !== 'Inactive')
+      .reduce((sum, p) => sum + (Number(p.monthly_rent) || 0), 0);
+    return { due, got, payout, paidExp, pct, occupied, vacant, maintenance, monthlyRentRoll };
+  }, [statements, properties]);
 
   const readinessRows = useMemo(() => {
     return customers.map((c) => {
@@ -98,6 +109,7 @@ export function OverviewPage({
           actionsClear: true,
           pdfExported: false,
           expCount: 0,
+          needsAttention: true,
         };
       }
 
@@ -107,172 +119,350 @@ export function OverviewPage({
         (a) => a.statement_id === latest.id && a.status === 'pending'
       );
       const hasPdf = generatedReports.some((r) => r.statement_id === latest.id);
+      const rentDone = stmtRents.length > 0 && stmtRents.every((r) => r.payment_status === 'Paid');
+      const feeDone = (Number(latest.management_fee) || 0) > 0;
+      const actionsClear = stmtOpenActions.length === 0;
 
       return {
         customer: c,
         propCount: custProps.length,
         statement: latest,
-        rentDone: stmtRents.length > 0 && stmtRents.every((r) => r.payment_status === 'Paid'),
-        feeDone: (Number(latest.management_fee) || 0) > 0,
-        actionsClear: stmtOpenActions.length === 0,
+        rentDone,
+        feeDone,
+        actionsClear,
         pdfExported: hasPdf,
         expCount: stmtExps.length,
+        needsAttention: !rentDone || !feeDone || !actionsClear || !hasPdf,
       };
     });
   }, [customers, properties, statements, rentRecords, expenses, actionItems, generatedReports]);
 
+  const filteredReadinessRows = useMemo(() => {
+    if (matrixFilter === 'attention') return readinessRows.filter((r) => r.needsAttention);
+    if (matrixFilter === 'ready') return readinessRows.filter((r) => !r.needsAttention);
+    return readinessRows;
+  }, [readinessRows, matrixFilter]);
+
+  const attentionQueue = useMemo(
+    () => readinessRows.filter((r) => r.needsAttention).slice(0, 4),
+    [readinessRows]
+  );
+
+  const urgentCount = notifications.filter((n) => n.severity === 'urgent').length;
+  const ringCircumference = 2 * Math.PI * 38;
+  const ringOffset = ringCircumference * (1 - portfolioHealth.pct / 100);
+  const totalProps = properties.length;
+
+  const occupancyBreakdown = [
+    {
+      label: 'Occupied Properties',
+      display: `${portfolioHealth.occupied}/${totalProps}`,
+      count: portfolioHealth.occupied,
+      barClass: 'bg-sd-forest',
+      textClass: 'text-sd-forest',
+    },
+    {
+      label: 'Vacant Units',
+      display: String(portfolioHealth.vacant),
+      count: portfolioHealth.vacant,
+      barClass: 'bg-sd-bronze',
+      textClass: 'text-sd-bronze',
+    },
+    {
+      label: 'Under Maintenance',
+      display: String(portfolioHealth.maintenance),
+      count: portfolioHealth.maintenance,
+      barClass: 'bg-sd-muted',
+      textClass: 'text-sd-ink',
+    },
+  ];
+
+  function openLatestStatement(
+    row: (typeof readinessRows)[number],
+    target: 'create' | 'preview'
+  ) {
+    onOpenStatement(
+      row.customer.id,
+      row.statement?.report_month ?? 11,
+      row.statement?.report_year ?? 2026,
+      target
+    );
+  }
+
   return (
     <div className="space-y-6">
-      {/* Architectural Editorial Split Hero */}
-      <div className="sd-page-enter grid border border-sd-forest bg-white shadow-[5px_5px_0px_rgba(23,63,53,0.1)] lg:grid-cols-12">
-        <div className="flex flex-col justify-between p-6 lg:col-span-7">
-          <div>
-            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-sd-muted">
-              <span className="inline-block h-1.5 w-1.5 bg-sd-bronze" aria-hidden="true" />
-              Executive Command · SD Consulting
-            </div>
-            <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-sd-forest">
-              Portfolio &amp; Statement Studio
-            </h1>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-sd-muted">
-              Prepare owner rent ledgers, reconcile monthly property expenses, and generate
-              official A4 advisory statements in seconds.
-            </p>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onCreateNewReport}
-              className="sd-btn-primary text-xs uppercase tracking-wider"
-            >
-              <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-              Create New Report
-            </button>
-
-            {customers.length === 0 ? (
-              <button
-                type="button"
-                disabled={busySeed}
-                onClick={onLoadSampleData}
-                className="sd-btn-secondary text-xs uppercase tracking-wider"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                {busySeed ? 'Loading…' : 'Load Sample Data'}
-              </button>
-            ) : (
-              isLocalMode &&
-              onClearAllLocalData && (
-                <button
-                  type="button"
-                  onClick={() => setConfirmClear(true)}
-                  className="sd-btn-secondary text-xs uppercase tracking-wider"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Start Blank
-                </button>
-              )
-            )}
-          </div>
-        </div>
-
-        {/* Right Forest Green Live Collection Telemetry Panel */}
-        <div className="flex flex-col justify-between border-t border-sd-forest bg-sd-forest p-6 text-sd-ivory lg:col-span-5 lg:border-l lg:border-t-0">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#B8C7C1]">
-                Cumulative Rent Collection
-              </div>
-              <div className="tabular-nums mt-1 font-display text-3xl font-bold">
-                {portfolioHealth.pct}%
-              </div>
-            </div>
-            <div className="border border-sd-ivory/30 bg-sd-forest-dark px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest">
-              {statements.length} Statements
-            </div>
-          </div>
-
-          {/* 12-Block Segmented Architectural Meter */}
-          <div className="my-4">
-            <div
-              className="grid grid-cols-12 gap-1"
-              role="img"
-              aria-label={`Portfolio collection rate ${portfolioHealth.pct}%`}
-            >
-              {Array.from({ length: 12 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className={`h-3 transition-all duration-300 ${
-                    idx < portfolioHealth.filledBlocks
-                      ? 'bg-sd-ivory'
-                      : 'border border-sd-ivory/25 bg-sd-forest-dark'
-                  }`}
-                />
-              ))}
-            </div>
-            <div className="tabular-nums mt-2 flex justify-between text-[11px] text-[#CBD6D1]">
-              <span>Collected: {formatINR(portfolioHealth.got)}</span>
-              <span>Due: {formatINR(portfolioHealth.due)}</span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between border-t border-sd-forest-light pt-3 text-xs">
-            <span className="text-[#B8C7C1]">Cumulative Net Owner Payouts</span>
-            <span className="tabular-nums font-display text-base font-bold text-sd-ivory">
-              {formatINR(portfolioHealth.payout)}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Sharp Architectural Corner-Bracket KPI Trio */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="sd-card sd-card-hover sd-corner-brackets sd-page-enter sd-stagger-1 p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-sd-muted">
-              Total Customers
-            </span>
-            <Users className="h-4 w-4 text-sd-forest" aria-hidden="true" />
-          </div>
-          <div className="tabular-nums mt-2 font-display text-4xl font-bold text-sd-forest">
-            {customers.length}
-          </div>
-          <p className="mt-1 text-xs text-sd-muted">Saved owner profiles across portfolios</p>
-        </div>
-
-        <div className="sd-card sd-card-hover sd-corner-brackets sd-page-enter sd-stagger-2 p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-sd-muted">
-              Total Properties
-            </span>
-            <Building2 className="h-4 w-4 text-sd-forest" aria-hidden="true" />
-          </div>
-          <div className="tabular-nums mt-2 font-display text-4xl font-bold text-sd-forest">
-            {properties.length}
-          </div>
-          <p className="mt-1 text-xs text-sd-muted">
-            {properties.filter((p) => p.status === 'Occupied').length} occupied ·{' '}
-            {properties.filter((p) => p.status === 'Vacant').length} vacant
+      {/* Redesigned Home Action Header (no small eyebrow heading above main heading) */}
+      <section className="sd-card-accent flex flex-wrap items-center justify-between gap-4 p-6">
+        <div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-sd-forest">
+            Portfolio Overview
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-sd-muted">
+            Monitor rent collections, owner statement readiness, and export crisp A4 advisory PDFs.
           </p>
         </div>
 
-        <div className="sd-card sd-card-hover sd-corner-brackets sd-page-enter sd-stagger-3 bg-sd-ivory-soft p-5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onCreateNewReport}
+            className="sd-btn-primary text-xs uppercase tracking-wider"
+          >
+            <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+            Create New Report
+          </button>
+
+          {customers.length === 0 ? (
+            <button
+              type="button"
+              disabled={busySeed}
+              onClick={onLoadSampleData}
+              className="sd-btn-secondary text-xs uppercase tracking-wider"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              {busySeed ? 'Loading…' : 'Load Sample Data'}
+            </button>
+          ) : (
+            isLocalMode &&
+            onClearAllLocalData && (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="sd-btn-secondary text-xs uppercase tracking-wider"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Start Blank
+              </button>
+            )
+          )}
+        </div>
+      </section>
+
+      {/* 4-Card Executive Metric Strip */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="sd-card sd-card-hover sd-corner-brackets p-5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-sd-forest">
-              Reports Generated
+            <span className="text-xs font-bold uppercase tracking-wider text-sd-muted">
+              Rent Collected
+            </span>
+            <TrendingUp className="h-4 w-4 text-sd-forest" aria-hidden="true" />
+          </div>
+          <div className="tabular-nums mt-2 font-display text-3xl font-bold text-sd-forest">
+            {formatINR(portfolioHealth.got)}
+          </div>
+          <div className="mt-2 h-1.5 w-full bg-sd-ivory">
+            <div
+              className="h-full bg-sd-forest transition-all duration-500"
+              style={{ width: `${portfolioHealth.pct}%` }}
+            />
+          </div>
+          <p className="tabular-nums mt-1.5 text-xs text-sd-muted">
+            {portfolioHealth.pct}% of {formatINR(portfolioHealth.due)} due
+          </p>
+        </div>
+
+        <div className="sd-brand-panel border p-5 shadow-[3px_3px_0px_rgba(167,123,79,0.28)]">
+          <div className="flex items-center justify-between">
+            <span
+              className="text-xs font-bold uppercase tracking-wider"
+              style={{ color: 'var(--sd-brand-panel-muted)' }}
+            >
+              Net Owner Payouts
+            </span>
+            <IndianRupee className="h-4 w-4 text-sd-bronze-light" aria-hidden="true" />
+          </div>
+          <div className="tabular-nums mt-2 font-display text-3xl font-bold">
+            {formatINR(portfolioHealth.payout)}
+          </div>
+          <p
+            className="tabular-nums mt-3 text-xs"
+            style={{ color: 'var(--sd-brand-panel-muted)' }}
+          >
+            {statements.length} statement{statements.length === 1 ? '' : 's'} · Expenses{' '}
+            {formatINR(portfolioHealth.paidExp)}
+          </p>
+        </div>
+
+        <div className="sd-card sd-card-hover sd-corner-brackets p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-sd-muted">
+              Owners &amp; Assets
+            </span>
+            <Building2 className="h-4 w-4 text-sd-forest" aria-hidden="true" />
+          </div>
+          <div className="tabular-nums mt-2 flex items-baseline gap-2 font-display text-3xl font-bold text-sd-forest">
+            <span>{customers.length}</span>
+            <span className="text-sm font-semibold text-sd-muted">
+              owners · {properties.length} properties
+            </span>
+          </div>
+          <p className="mt-3 text-xs text-sd-muted">
+            {portfolioHealth.occupied} occupied · {portfolioHealth.vacant} vacant
+          </p>
+        </div>
+
+        <div className="sd-card sd-card-hover sd-corner-brackets p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-sd-muted">
+              Reports &amp; Alerts
             </span>
             <FileSpreadsheet className="h-4 w-4 text-sd-forest" aria-hidden="true" />
           </div>
-          <div className="tabular-nums mt-2 font-display text-4xl font-bold text-sd-forest">
-            {generatedReports.length}
+          <div className="tabular-nums mt-2 flex items-baseline gap-2 font-display text-3xl font-bold text-sd-forest">
+            <span>{generatedReports.length}</span>
+            <span className="text-sm font-semibold text-sd-muted">PDFs archived</span>
           </div>
-          <p className="mt-1 text-xs text-sd-muted">Official A4 PDFs stored on disk</p>
+          <p className="mt-3 text-xs text-sd-muted">
+            {notifications.length === 0
+              ? 'All accounts clear'
+              : `${notifications.length} alert${notifications.length === 1 ? '' : 's'}${
+                  urgentCount > 0 ? ` (${urgentCount} urgent)` : ''
+                }`}
+          </p>
         </div>
       </div>
 
-      {/* Client Statement Readiness Matrix (Scroll-Revealed) */}
-      <section className="sd-card sd-scroll-reveal p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-sd-ivory pb-3">
+      {/* Portfolio Pulse Gauge & Action Spotlight */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Collection & Occupancy Visualizer */}
+        <section className="sd-card p-5 lg:col-span-5">
+          <div className="mb-4 flex items-center justify-between border-b border-sd-border/60 pb-3">
+            <h2 className="font-display text-lg font-bold text-sd-forest">
+              Collection &amp; Occupancy Health
+            </h2>
+            <span className="tabular-nums sd-badge-ok border px-2 py-0.5 text-[11px] font-bold">
+              {formatINR(portfolioHealth.monthlyRentRoll)}/mo roll
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6">
+            {/* SVG Radial Collection Ring */}
+            <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
+              <svg className="h-28 w-28 -rotate-90" viewBox="0 0 96 96" aria-hidden="true">
+                <circle
+                  cx="48"
+                  cy="48"
+                  r="38"
+                  fill="none"
+                  stroke="rgb(var(--sd-border-rgb))"
+                  strokeWidth="9"
+                />
+                <circle
+                  cx="48"
+                  cy="48"
+                  r="38"
+                  fill="none"
+                  stroke="rgb(var(--sd-forest-rgb))"
+                  strokeWidth="9"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                  strokeLinecap="butt"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="tabular-nums font-display text-xl font-bold text-sd-forest">
+                  {portfolioHealth.pct}%
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-sd-muted">
+                  Collected
+                </span>
+              </div>
+            </div>
+
+            {/* Breakdown Bars */}
+            <div className="min-w-[180px] flex-1 space-y-3 text-xs">
+              {occupancyBreakdown.map((item) => {
+                const widthPct = totalProps > 0 ? Math.round((item.count / totalProps) * 100) : 0;
+                return (
+                  <div key={item.label}>
+                    <div className="mb-1 flex justify-between font-medium">
+                      <span className="text-sd-muted">{item.label}</span>
+                      <span className={`tabular-nums font-bold ${item.textClass}`}>{item.display}</span>
+                    </div>
+                    <div className="h-2 w-full bg-sd-ivory">
+                      <div className={`h-full ${item.barClass}`} style={{ width: `${widthPct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Quick Attention Spotlight */}
+        <section className="sd-card p-5 lg:col-span-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-sd-border/60 pb-3">
+            <h2 className="font-display text-lg font-bold text-sd-forest">Needs Attention Next</h2>
+            <span className="sd-stamp border-sd-border bg-sd-ivory-soft text-sd-muted">
+              {attentionQueue.length === 0 ? 'All Ready' : `${attentionQueue.length} Owner(s)`}
+            </span>
+          </div>
+
+          {customers.length === 0 ? (
+            <div className="border border-dashed border-sd-border bg-sd-ivory-soft p-5 text-center text-sm text-sd-muted">
+              No clients yet. Click <strong>Load Sample Data</strong> above or add your first client
+              in <strong>Customers</strong>.
+            </div>
+          ) : attentionQueue.length === 0 ? (
+            <div className="sd-badge-ok flex items-center gap-3 border p-4 text-sm">
+              <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>
+                Every active client&apos;s latest statement has rent settled, fee configured,
+                actions cleared, and PDF exported.
+              </span>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {attentionQueue.map((row) => {
+                const reasons: string[] = [];
+                if (!row.statement) reasons.push('No statement created');
+                else {
+                  if (!row.rentDone) reasons.push('Pending rent');
+                  if (!row.feeDone) reasons.push('Fee ₹0');
+                  if (!row.actionsClear) reasons.push('Open actions');
+                  if (!row.pdfExported) reasons.push('PDF not exported');
+                }
+                return (
+                  <div
+                    key={row.customer.id}
+                    className="flex flex-col justify-between border border-sd-border bg-sd-ivory-soft p-3.5 transition-colors hover:border-sd-forest"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display text-sm font-bold text-sd-forest">
+                          {row.customer.name}
+                        </span>
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-sd-bronze" aria-hidden="true" />
+                      </div>
+                      <p className="mt-1 text-xs text-sd-muted">{reasons.join(' · ')}</p>
+                    </div>
+                    <div className="mt-3 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openLatestStatement(row, 'create')}
+                        className="sd-btn-secondary px-2.5 py-1 text-[11px]"
+                      >
+                        Open Ledger
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openLatestStatement(row, 'preview')}
+                        className="sd-btn-primary px-2.5 py-1 text-[11px]"
+                      >
+                        Preview PDF
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Client Statement Readiness Matrix */}
+      <section className="sd-card p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-sd-border/60 pb-3">
           <div>
             <h2 className="font-display text-lg font-bold text-sd-forest">
               Monthly Statement Readiness Matrix
@@ -281,15 +471,43 @@ export function OverviewPage({
               Checkpoint status for every client&apos;s most recent monthly statement.
             </p>
           </div>
-          <span className="sd-stamp border-sd-forest bg-sd-ivory-soft text-sd-forest">
-            {readinessRows.length} Active Owner{readinessRows.length === 1 ? '' : 's'}
-          </span>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex border border-sd-border bg-sd-ivory-soft p-0.5 text-[11px]">
+              {(
+                [
+                  ['all', `All (${readinessRows.length})`],
+                  ['attention', `Needs Work (${readinessRows.filter((r) => r.needsAttention).length})`],
+                  ['ready', `Ready (${readinessRows.filter((r) => !r.needsAttention).length})`],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setMatrixFilter(key)}
+                  className={`px-2.5 py-1 font-semibold transition-colors ${
+                    matrixFilter === key
+                      ? 'sd-brand-panel'
+                      : 'text-sd-muted hover:text-sd-forest'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {readinessRows.length === 0 ? (
+        {filteredReadinessRows.length === 0 ? (
           <div className="border border-dashed border-sd-border bg-sd-ivory-soft p-6 text-center text-sm text-sd-muted">
-            No owners yet. Click <strong>Load Sample Data</strong> above or add your first customer
-            under <strong>02 Customers</strong>.
+            {customers.length === 0 ? (
+              <>
+                No owners yet. Click <strong>Load Sample Data</strong> above or add your first
+                customer under <strong>Customers</strong>.
+              </>
+            ) : (
+              'No client statements match this filter.'
+            )}
           </div>
         ) : (
           <div className="table-wrapper" tabIndex={0} role="region" aria-label="Client statement readiness matrix">
@@ -305,11 +523,12 @@ export function OverviewPage({
                   <th className="px-3 py-2.5 text-right">Quick Launch</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sd-ivory">
-                {readinessRows.map((row) => (
+              <tbody className="divide-y divide-sd-border/50">
+                {filteredReadinessRows.map((row) => (
                   <tr key={row.customer.id} className="transition-colors hover:bg-sd-ivory-soft">
                     <th scope="row" className="px-3 py-3 text-left">
-                      <div className="font-display text-sm font-bold text-sd-forest">
+                      <div className="flex items-center gap-2 font-display text-sm font-bold text-sd-forest">
+                        <Users className="h-3.5 w-3.5 text-sd-bronze" aria-hidden="true" />
                         {row.customer.name}
                       </div>
                       <div className="text-[11px] font-normal text-sd-muted">
@@ -321,13 +540,11 @@ export function OverviewPage({
                     <td className="px-3 py-3">
                       {row.statement ? (
                         row.rentDone ? (
-                          <span className="sd-stamp border-sd-forest bg-[#EDF5F1] text-sd-forest">
+                          <span className="sd-stamp sd-badge-ok">
                             <Check className="h-3 w-3" /> 100% Paid
                           </span>
                         ) : (
-                          <span className="sd-stamp border-[#5D5342] bg-sd-ivory text-[#4A4133]">
-                            Pending Rent
-                          </span>
+                          <span className="sd-stamp sd-badge-warn">Pending Rent</span>
                         )
                       ) : (
                         <span className="text-sd-muted">—</span>
@@ -336,13 +553,11 @@ export function OverviewPage({
                     <td className="px-3 py-3">
                       {row.statement ? (
                         row.feeDone ? (
-                          <span className="sd-stamp border-sd-forest bg-[#EDF5F1] text-sd-forest">
+                          <span className="sd-stamp sd-badge-ok">
                             {formatINR(row.statement.management_fee)}
                           </span>
                         ) : (
-                          <span className="sd-stamp border-[#8E2A2B] bg-[#FDF0F0] text-[#8E2A2B]">
-                            Fee ₹0
-                          </span>
+                          <span className="sd-stamp sd-badge-bad">Fee ₹0</span>
                         )
                       ) : (
                         <span className="text-sd-muted">—</span>
@@ -351,13 +566,9 @@ export function OverviewPage({
                     <td className="px-3 py-3">
                       {row.statement ? (
                         row.actionsClear ? (
-                          <span className="sd-stamp border-sd-forest bg-[#EDF5F1] text-sd-forest">
-                            Clear
-                          </span>
+                          <span className="sd-stamp sd-badge-ok">Clear</span>
                         ) : (
-                          <span className="sd-stamp border-sd-forest bg-sd-ivory-soft text-sd-forest">
-                            Action Needed
-                          </span>
+                          <span className="sd-stamp sd-badge-warn">Action Needed</span>
                         )
                       ) : (
                         <span className="text-sd-muted">—</span>
@@ -365,11 +576,9 @@ export function OverviewPage({
                     </td>
                     <td className="px-3 py-3">
                       {row.pdfExported ? (
-                        <span className="sd-stamp border-sd-forest bg-sd-forest text-sd-ivory">
-                          Exported
-                        </span>
+                        <span className="sd-stamp sd-brand-panel border-sd-forest">Exported</span>
                       ) : (
-                        <span className="sd-stamp border-sd-border bg-white text-sd-muted">
+                        <span className="sd-stamp border-sd-border bg-sd-surface text-sd-muted">
                           Not Exported
                         </span>
                       )}
@@ -381,28 +590,14 @@ export function OverviewPage({
                       <div className="inline-flex gap-1.5">
                         <button
                           type="button"
-                          onClick={() =>
-                            onOpenStatement(
-                              row.customer.id,
-                              row.statement?.report_month ?? 11,
-                              row.statement?.report_year ?? 2026,
-                              'create'
-                            )
-                          }
+                          onClick={() => openLatestStatement(row, 'create')}
                           className="sd-btn-secondary px-2.5 py-1 text-[11px]"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
-                            onOpenStatement(
-                              row.customer.id,
-                              row.statement?.report_month ?? 11,
-                              row.statement?.report_year ?? 2026,
-                              'preview'
-                            )
-                          }
+                          onClick={() => openLatestStatement(row, 'preview')}
                           className="sd-btn-primary px-2.5 py-1 text-[11px]"
                         >
                           PDF <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -417,10 +612,10 @@ export function OverviewPage({
         )}
       </section>
 
-      {/* Two-Column Workspace: Latest Reports + Portfolio Alerts (Scroll-Revealed) */}
+      {/* Two-Column Bottom Workspace: Latest Reports + Portfolio Alerts */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="sd-card sd-scroll-reveal p-5">
-          <div className="mb-4 flex items-center justify-between border-b border-sd-ivory pb-3">
+        <section className="sd-card p-5">
+          <div className="mb-4 flex items-center justify-between border-b border-sd-border/60 pb-3">
             <h2 className="font-display text-lg font-bold text-sd-forest">Latest Generated PDFs</h2>
             <span className="sd-stamp border-sd-forest bg-sd-ivory-soft text-sd-forest">
               {generatedReports.length} Archived
@@ -431,12 +626,12 @@ export function OverviewPage({
             <div className="border border-dashed border-sd-border bg-sd-ivory-soft p-6 text-center">
               <p className="text-sm font-semibold text-sd-forest">No PDFs generated yet</p>
               <p className="mt-1 text-xs text-sd-muted">
-                Click <strong>PDF</strong> in the Readiness Matrix above to preview and slide to
-                download your official SD Consulting PDF.
+                Click <strong>PDF</strong> in the Readiness Matrix above to preview and download
+                your official SD Consulting statement.
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-sd-ivory">
+            <ul className="divide-y divide-sd-border/50">
               {latestReports.map((rep) => {
                 const cust = customerMap.get(rep.customer_id);
                 return (
@@ -477,8 +672,8 @@ export function OverviewPage({
           )}
         </section>
 
-        <section className="sd-card sd-scroll-reveal p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-sd-ivory pb-3">
+        <section className="sd-card p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-sd-border/60 pb-3">
             <div className="flex items-center gap-2">
               <Bell className="h-4 w-4 text-sd-forest" aria-hidden="true" />
               <h2 className="font-display text-lg font-bold text-sd-forest">Portfolio Alerts</h2>
@@ -507,10 +702,10 @@ export function OverviewPage({
               {notifications.map((n) => {
                 const badgeClass =
                   n.severity === 'urgent'
-                    ? 'bg-[#FDF0F0] text-[#8E2A2B] border-[#8E2A2B]'
+                    ? 'sd-badge-bad'
                     : n.severity === 'warning'
-                      ? 'bg-sd-ivory text-sd-forest border-sd-forest'
-                      : 'bg-white text-sd-muted border-sd-border';
+                      ? 'sd-badge-warn'
+                      : 'bg-sd-surface text-sd-muted border-sd-border';
                 return (
                   <li
                     key={n.id}

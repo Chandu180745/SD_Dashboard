@@ -54,10 +54,7 @@ export function ConfirmDialog({
             <AlertTriangle className="h-5 w-5 text-sd-bronze" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sd-bronze">
-              Confirmation Required
-            </div>
-            <h1 id="confirm-dialog-title" className="mt-0.5 font-display text-lg font-bold text-sd-forest">
+            <h1 id="confirm-dialog-title" className="font-display text-lg font-bold text-sd-forest">
               {title}
             </h1>
             <p className="mt-1.5 text-sm leading-relaxed text-sd-muted">{description}</p>

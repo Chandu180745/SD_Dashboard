@@ -577,8 +577,8 @@ export function CustomersPage({
                       onClick={() => setSelectedId(c.id)}
                       className={`w-full rounded-xl border p-3 text-left transition ${
                         isSelected
-                          ? 'border-sd-forest bg-sd-forest text-sd-ivory'
-                          : 'border-sd-border bg-white text-sd-ink hover:bg-sd-ivory-soft'
+                          ? 'sd-brand-panel border-sd-forest'
+                          : 'border-sd-border bg-sd-surface text-sd-ink hover:bg-sd-ivory-soft'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -586,7 +586,7 @@ export function CustomersPage({
                         <span
                           className={`border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                             isSelected
-                              ? 'border-sd-bronze bg-sd-forest-dark text-sd-bronze-light'
+                              ? 'sd-brand-panel-dark border-sd-bronze text-sd-bronze-light'
                               : 'border-sd-border bg-sd-ivory text-sd-forest'
                           }`}
                         >
@@ -594,9 +594,8 @@ export function CustomersPage({
                         </span>
                       </div>
                       <div
-                        className={`mt-1 text-xs ${
-                          isSelected ? 'text-[#D9CEBC]' : 'text-sd-muted'
-                        }`}
+                        className="mt-1 text-xs"
+                        style={{ color: isSelected ? 'var(--sd-brand-panel-muted)' : 'var(--sd-muted)' }}
                       >
                         {count} {count === 1 ? 'property' : 'properties'}
                         {c.notes ? ` · ${c.notes}` : ''}
@@ -656,7 +655,7 @@ export function CustomersPage({
                           label: activeCustomer.name,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9A7A7] bg-white px-3 py-1.5 text-xs font-medium text-[#8E2A2B] hover:bg-[#FDF2F2]"
+                      className="sd-badge-bad inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Delete
@@ -828,7 +827,7 @@ export function CustomersPage({
                         return (
                           <div
                             key={prop.id}
-                            className="sd-scroll-reveal border border-sd-border bg-white p-4 transition-colors hover:border-sd-forest"
+                            className="sd-scroll-reveal border border-sd-border bg-sd-surface p-4 transition-colors hover:border-sd-forest"
                           >
                             <div className="flex flex-wrap items-start justify-between gap-3">
                               <div>
@@ -865,7 +864,7 @@ export function CustomersPage({
                                       label: prop.name,
                                     })
                                   }
-                                  className="rounded-lg border border-[#D9A7A7] px-2.5 py-1 text-xs font-medium text-[#8E2A2B] hover:bg-[#FDF2F2]"
+                                  className="sd-badge-bad border px-2.5 py-1 text-xs font-medium"
                                 >
                                   Delete
                                 </button>

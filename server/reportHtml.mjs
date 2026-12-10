@@ -201,8 +201,9 @@ export function buildReportHtml(snapshot) {
     background: var(--forest);
     color: var(--ivory);
     padding: 16px 20px 14px;
-    border-bottom: 2px solid var(--forest-dark);
+    border-bottom: 3px solid var(--bronze);
     margin-bottom: 14px;
+    break-inside: avoid;
   }
   .letterhead-top {
     display: flex;
@@ -373,6 +374,8 @@ export function buildReportHtml(snapshot) {
     display: flex;
     align-items: center;
     gap: 7px;
+    break-after: avoid;
+    page-break-after: avoid;
   }
   .h2-sq {
     width: 7px;

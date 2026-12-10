@@ -89,14 +89,15 @@ export function SlideToDownloadButton({
   return (
     <div
       ref={trackRef}
-      className={`relative flex h-12 w-full select-none items-center overflow-hidden border-2 bg-white transition-colors ${
+      className={`relative flex h-12 w-full select-none items-center overflow-hidden border-2 bg-sd-surface transition-colors ${
         disabled ? 'border-sd-border opacity-55' : 'border-sd-forest'
       }`}
     >
       {/* Dynamic Forest Green Fill Trail */}
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 bg-sd-forest"
+        className="pointer-events-none absolute inset-y-0 left-0"
         style={{
+          backgroundColor: 'var(--sd-btn-primary-bg)',
           width: busy || completedFlash ? '100%' : `calc(${Math.round(progress * 100)}% + 24px)`,
           opacity: progress > 0.02 || busy || completedFlash ? 1 : 0,
           transition: dragging ? 'none' : 'width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease',
@@ -106,19 +107,19 @@ export function SlideToDownloadButton({
       {/* Centered Prompt Label */}
       <div className="pointer-events-none relative z-10 flex w-full items-center justify-center gap-2 px-14 text-xs font-bold uppercase tracking-[0.12em]">
         {busy ? (
-          <span className="flex items-center gap-2 text-sd-ivory">
+          <span className="flex items-center gap-2" style={{ color: 'var(--sd-btn-primary-fg)' }}>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             Generating Official A4 PDF…
           </span>
         ) : completedFlash ? (
-          <span className="flex items-center gap-2 text-sd-ivory">
+          <span className="flex items-center gap-2" style={{ color: 'var(--sd-btn-primary-fg)' }}>
             <Check className="h-4 w-4" aria-hidden="true" />
             PDF Ready &amp; Archived
           </span>
         ) : (
           <span
             className="flex items-center gap-2 transition-colors"
-            style={{ color: progress > 0.45 ? '#F4F0E6' : '#173F35' }}
+            style={{ color: progress > 0.45 ? 'var(--sd-btn-primary-fg)' : 'var(--sd-forest)' }}
           >
             <span>{label}</span>
             <span className="sd-chevron-flow flex items-center" aria-hidden="true">
@@ -141,10 +142,13 @@ export function SlideToDownloadButton({
         onKeyDown={handleKeyDown}
         style={{
           width: `${HANDLE_WIDTH}px`,
+          backgroundColor: 'var(--sd-btn-primary-bg)',
+          color: 'var(--sd-btn-primary-fg)',
+          borderColor: 'var(--sd-btn-primary-bg)',
           transform: busy || completedFlash ? 'translateX(0px)' : `translateX(${travelPx}px)`,
           transition: dragging ? 'none' : 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className={`absolute left-0.5 top-0.5 bottom-0.5 z-20 flex touch-none cursor-grab items-center justify-center border border-sd-forest bg-sd-forest text-sd-ivory active:cursor-grabbing ${
+        className={`absolute left-0.5 top-0.5 bottom-0.5 z-20 flex touch-none cursor-grab items-center justify-center border active:cursor-grabbing ${
           busy || completedFlash ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
       >

@@ -37,9 +37,116 @@ export async function generatePdfBlob(
   return res.blob();
 }
 
+interface CanvasBlock {
+  top: number;
+  bottom: number;
+}
+
+const PRINT_CLONE_CSS = `
+  :root, :root[data-theme="light"] {
+    color-scheme: light !important;
+    --sd-forest-rgb: 23 63 53 !important;
+    --sd-forest-light-rgb: 34 89 75 !important;
+    --sd-forest-dark-rgb: 15 43 36 !important;
+    --sd-ivory-rgb: 244 240 230 !important;
+    --sd-ivory-soft-rgb: 250 248 243 !important;
+    --sd-surface-rgb: 255 255 255 !important;
+    --sd-bronze-rgb: 167 123 79 !important;
+    --sd-bronze-light-rgb: 192 150 107 !important;
+    --sd-bronze-soft-rgb: 237 228 214 !important;
+    --sd-border-rgb: 213 204 185 !important;
+    --sd-ink-rgb: 19 29 26 !important;
+    --sd-muted-rgb: 74 88 83 !important;
+  }
+  *, *::before, *::after {
+    animation: none !important;
+    animation-timeline: auto !important;
+    transition: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .sd-page-enter,
+  .sd-scroll-reveal,
+  .print-sheet,
+  .print-sheet * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    background-color: #FFFFFF !important;
+    color: #131D1A !important;
+  }
+`;
+
+function collectAtomicBlocks(root: HTMLElement, rootRect: DOMRect): CanvasBlock[] {
+  const blocks: CanvasBlock[] = [];
+  root.querySelectorAll<HTMLElement>('[data-pdf-block]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    const top = Math.max(0, r.top - rootRect.top);
+    const bottom = Math.max(top, r.bottom - rootRect.top);
+    if (bottom > top) blocks.push({ top, bottom });
+  });
+  return blocks;
+}
+
+function applyPrintCloneStyles(clonedDoc: Document, clonedElement: HTMLElement): void {
+  const meta = clonedDoc.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.setAttribute('content', 'light');
+  clonedDoc.documentElement.dataset.theme = 'light';
+
+  const style = clonedDoc.createElement('style');
+  style.textContent = PRINT_CLONE_CSS;
+  clonedDoc.head.appendChild(style);
+
+  let ancestor = clonedElement.parentElement;
+  while (ancestor) {
+    ancestor.style.opacity = '1';
+    ancestor.style.transform = 'none';
+    ancestor.style.animation = 'none';
+    ancestor = ancestor.parentElement;
+  }
+  clonedElement.style.opacity = '1';
+  clonedElement.style.transform = 'none';
+  clonedElement.style.animation = 'none';
+  clonedElement.style.boxShadow = 'none';
+  clonedElement.style.backgroundColor = '#FFFFFF';
+}
+
+function computePageSliceRanges(
+  canvasHeight: number,
+  maxSlicePx: number,
+  blocks: CanvasBlock[]
+): Array<{ startY: number; endY: number }> {
+  const ranges: Array<{ startY: number; endY: number }> = [];
+  let cursorY = 0;
+
+  while (cursorY < canvasHeight - 2) {
+    let sliceEnd = Math.min(canvasHeight, cursorY + maxSlicePx);
+
+    if (sliceEnd < canvasHeight) {
+      const straddling = blocks.filter((b) => b.top < sliceEnd && b.bottom > sliceEnd);
+      if (straddling.length > 0) {
+        const earliestTop = Math.min(...straddling.map((b) => b.top));
+        if (earliestTop > cursorY + 16) {
+          sliceEnd = Math.max(cursorY + 1, earliestTop - 2);
+        }
+      }
+    }
+
+    if (sliceEnd <= cursorY) break;
+    ranges.push({ startY: cursorY, endY: sliceEnd });
+    cursorY = sliceEnd;
+  }
+
+  return ranges;
+}
+
 /**
- * Browser-native A4 PDF generator for static hosting (e.g. GitHub Pages)
+ * Browser-native A4 PDF generator for static hosting (e.g. Vercel / GitHub Pages)
  * when the local Playwright server is not running.
+ * Forces light print contrast and splits pages strictly between atomic blocks
+ * so rows, cards, and headings are never cut across page boundaries.
  */
 export async function generateBrowserPdfBlob(element: HTMLElement): Promise<Blob> {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
@@ -47,43 +154,15 @@ export async function generateBrowserPdfBlob(element: HTMLElement): Promise<Blob
     import('jspdf'),
   ]);
 
+  const rootRect = element.getBoundingClientRect();
+  const cssBlocks = collectAtomicBlocks(element, rootRect);
+
   const canvas = await html2canvas(element, {
     scale: 2,
     useCORS: true,
     backgroundColor: '#FFFFFF',
     logging: false,
-    onclone: (clonedDoc, clonedElement) => {
-      const style = clonedDoc.createElement('style');
-      style.textContent = `
-        *, *::before, *::after {
-          animation: none !important;
-          animation-timeline: auto !important;
-          transition: none !important;
-        }
-        .sd-page-enter,
-        .sd-scroll-reveal,
-        .print-sheet {
-          opacity: 1 !important;
-          transform: none !important;
-        }
-      `;
-      clonedDoc.head.appendChild(style);
-      let ancestor = clonedElement.parentElement;
-      while (ancestor) {
-        ancestor.style.opacity = '1';
-        ancestor.style.transform = 'none';
-        ancestor.style.animation = 'none';
-        ancestor = ancestor.parentElement;
-      }
-      clonedElement.style.opacity = '1';
-      clonedElement.style.transform = 'none';
-      clonedElement.style.animation = 'none';
-      clonedElement.querySelectorAll<HTMLElement>('.sd-page-enter, .sd-scroll-reveal').forEach((node) => {
-        node.style.opacity = '1';
-        node.style.transform = 'none';
-        node.style.animation = 'none';
-      });
-    },
+    onclone: applyPrintCloneStyles,
   });
 
   const pdf = new jsPDF({
@@ -99,22 +178,41 @@ export async function generateBrowserPdfBlob(element: HTMLElement): Promise<Blob
   const usableWidth = pageWidth - margin * 2;
   const usableHeight = pageHeight - margin * 2;
 
-  const imgWidth = usableWidth;
-  const imgHeight = (canvas.height * imgWidth) / canvas.width;
-  const imgData = canvas.toDataURL('image/png');
+  const scaleY = rootRect.height > 0 ? canvas.height / rootRect.height : 2;
+  const mmPerCanvasPx = usableWidth / canvas.width;
+  const maxSlicePx = Math.floor(usableHeight / mmPerCanvasPx);
 
-  let heightLeft = imgHeight;
-  let position = margin;
+  const canvasBlocks = cssBlocks.map((b) => ({
+    top: Math.max(0, Math.floor(b.top * scaleY)),
+    bottom: Math.min(canvas.height, Math.ceil(b.bottom * scaleY)),
+  }));
 
-  pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight, undefined, 'FAST');
-  heightLeft -= usableHeight;
+  const ranges = computePageSliceRanges(canvas.height, maxSlicePx, canvasBlocks);
+  const pageCanvas = document.createElement('canvas');
+  pageCanvas.width = canvas.width;
+  const ctx = pageCanvas.getContext('2d');
 
-  while (heightLeft > 2) {
-    position = margin - (imgHeight - heightLeft);
-    pdf.addPage();
-    pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight, undefined, 'FAST');
-    heightLeft -= usableHeight;
-  }
+  ranges.forEach(({ startY, endY }, pageIndex) => {
+    const sliceHeight = endY - startY;
+    pageCanvas.height = sliceHeight;
+    if (ctx) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, pageCanvas.width, sliceHeight);
+      ctx.drawImage(canvas, 0, startY, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
+    }
+
+    if (pageIndex > 0) pdf.addPage();
+    pdf.addImage(
+      pageCanvas.toDataURL('image/png'),
+      'PNG',
+      margin,
+      margin,
+      usableWidth,
+      sliceHeight * mmPerCanvasPx,
+      undefined,
+      'FAST'
+    );
+  });
 
   return pdf.output('blob');
 }

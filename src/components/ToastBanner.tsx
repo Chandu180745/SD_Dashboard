@@ -20,10 +20,10 @@ export function ToastBanner({ toast, onDismiss }: ToastBannerProps) {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-5 right-5 z-50 flex max-w-md items-start gap-3 border-2 px-4 py-3 shadow-[4px_4px_0px_rgba(16,45,38,0.22)] ${
+      className={`fixed bottom-5 right-5 z-50 flex max-w-md items-start gap-3 border-2 px-4 py-3 shadow-[4px_4px_0px_rgba(0,0,0,0.28)] ${
         isError
-          ? 'border-[#8E2A2B] bg-[#FDF2F2] text-[#742021]'
-          : 'border-sd-bronze bg-sd-forest text-sd-ivory'
+          ? 'sd-badge-bad'
+          : 'sd-brand-panel border-sd-bronze'
       }`}
     >
       {isError ? (

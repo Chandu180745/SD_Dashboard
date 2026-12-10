@@ -13,6 +13,15 @@ import { SlideToDownloadButton } from './SlideToDownloadButton';
 
 const ADVISOR_STORAGE_KEY = 'sd_consulting_advisor_name';
 
+function SheetSectionHeading({ title }: { title: string }) {
+  return (
+    <h2 className="mb-3 flex items-center gap-2 border-b border-[#EFEAE0] pb-2 font-display text-base font-bold uppercase tracking-wide text-[#173F35]">
+      <span className="inline-block h-2 w-2 bg-[#173F35]" aria-hidden="true" />
+      {title}
+    </h2>
+  );
+}
+
 interface DashboardPreviewPageProps {
   customers: Customer[];
   properties: Property[];
@@ -254,7 +263,7 @@ export function DashboardPreviewPage({
             <span
               className={`sd-stamp ${
                 pdfOnline
-                  ? 'border-sd-forest bg-[#EDF5F1] text-sd-forest'
+                  ? 'sd-badge-ok'
                   : 'border-sd-border bg-sd-ivory-soft text-sd-muted'
               }`}
             >
@@ -323,85 +332,91 @@ export function DashboardPreviewPage({
       ) : (
         <article
           ref={sheetRef}
-          className="print-sheet mx-auto max-w-[1040px] border-2 border-sd-forest bg-sd-ivory-soft p-6 shadow-[8px_8px_0px_rgba(23,63,53,0.12)] sm:p-8"
+          className="print-sheet mx-auto max-w-[1040px] border border-[#C9C0AE] border-t-4 border-t-[#173F35] bg-white p-6 shadow-[6px_6px_0px_rgba(23,63,53,0.1)] sm:p-8"
         >
-          {/* Official Forest Green Architectural Letterhead (Minimal bronze micro-accent) */}
-          <div className="print-break-inside-avoid mb-5 border-b-2 border-sd-forest bg-sd-forest px-6 py-5 text-sd-ivory">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center border border-sd-ivory/45 bg-sd-forest-dark font-display text-lg font-bold tracking-widest">
-                  SD
-                </div>
-                <div>
-                  <div className="font-display text-lg font-bold uppercase tracking-[0.16em]">
-                    SD Consulting
+          {/* Header Block: Official Letterhead + Owner Summary */}
+          <div data-pdf-block="header">
+            <div className="print-break-inside-avoid mb-4 border-b-[3px] border-[#A77B4F] bg-[#173F35] px-6 py-5 text-[#F4F0E6]">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center border border-[#A77B4F] bg-[#0F2B24] font-display text-lg font-bold tracking-widest text-[#F4F0E6]">
+                    SD
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.1em] text-[#CBD6D1]">
-                    <span className="inline-block h-1.5 w-1.5 bg-sd-bronze" aria-hidden="true" />
-                    Property Portfolio Advisory &amp; Asset Management
+                  <div>
+                    <div className="font-display text-lg font-bold uppercase tracking-[0.16em] text-white">
+                      SD Consulting
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.1em] text-[#EAE3D5]">
+                      <span className="inline-block h-1.5 w-1.5 bg-[#C0966B]" aria-hidden="true" />
+                      Property Portfolio Advisory &amp; Asset Management
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="text-right text-xs text-[#E4ECE8]">
-                <span className="mb-1 inline-block border border-sd-ivory/40 bg-sd-forest-dark px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]">
-                  Official Monthly Owner Statement
-                </span>
-                <div>
-                  Ref: <strong>{stmtRef}</strong> · Client: <strong>{snapshot.customer.customer_code}</strong>
-                </div>
-                <div>
-                  Statement Period: <strong>{snapshot.statement.period_label}</strong>
+                <div className="text-right text-xs text-[#F4F0E6]">
+                  <span className="mb-1 inline-block border border-[#A77B4F] bg-[#0F2B24] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F4F0E6]">
+                    Official Monthly Owner Statement
+                  </span>
+                  <div>
+                    Ref: <strong className="text-white">{stmtRef}</strong> · Client:{' '}
+                    <strong className="text-white">{snapshot.customer.customer_code}</strong>
+                  </div>
+                  <div>
+                    Statement Period: <strong className="text-white">{snapshot.statement.period_label}</strong>
+                  </div>
                 </div>
               </div>
             </div>
+
+            {/* 1. Owner Dashboard Header */}
+            <header className="print-break-inside-avoid mb-5 flex flex-wrap items-center justify-between gap-4 border border-[#D5CCB9] border-l-4 border-l-[#173F35] bg-[#FAF8F3] px-5 py-4">
+              <div>
+                <h1 className="font-display text-3xl font-bold tracking-tight text-[#173F35]">
+                  Hello, {(snapshot.customer.name || 'Owner').trim().split(/\s+/)[0]}
+                </h1>
+                <p className="mt-1 text-sm font-medium text-[#4A5853]">
+                  {snapshot.statement.period_label} · {snapshot.properties.length}{' '}
+                  {snapshot.properties.length === 1 ? 'property' : 'properties'} under management
+                </p>
+              </div>
+              <div className="text-right text-xs leading-relaxed text-[#4A5853]">
+                <div className="text-sm font-bold text-[#173F35]">{snapshot.customer.name}</div>
+                {snapshot.customer.address && <div>{snapshot.customer.address}</div>}
+                {(snapshot.customer.email || snapshot.customer.phone) && (
+                  <div>
+                    {[snapshot.customer.email, snapshot.customer.phone].filter(Boolean).join(' · ')}
+                  </div>
+                )}
+                {snapshot.customer.notes && <div className="italic">{snapshot.customer.notes}</div>}
+              </div>
+            </header>
           </div>
 
-          {/* 1. Owner Dashboard Header */}
-          <header className="print-break-inside-avoid mb-5 flex flex-wrap items-center justify-between gap-4 border border-sd-border border-l-4 border-l-sd-forest bg-white px-5 py-4">
-            <div>
-              <h1 className="font-display text-3xl font-bold tracking-tight text-sd-forest">
-                Hello, {(snapshot.customer.name || 'Owner').trim().split(/\s+/)[0]}
-              </h1>
-              <p className="mt-1 text-sm font-medium text-sd-muted">
-                {snapshot.statement.period_label} · {snapshot.properties.length}{' '}
-                {snapshot.properties.length === 1 ? 'property' : 'properties'} under management
-              </p>
-            </div>
-            <div className="text-right text-xs leading-relaxed text-sd-muted">
-              <div className="text-sm font-bold text-sd-forest">{snapshot.customer.name}</div>
-              {snapshot.customer.address && <div>{snapshot.customer.address}</div>}
-              {(snapshot.customer.email || snapshot.customer.phone) && (
-                <div>
-                  {[snapshot.customer.email, snapshot.customer.phone].filter(Boolean).join(' · ')}
-                </div>
-              )}
-              {snapshot.customer.notes && <div className="italic">{snapshot.customer.notes}</div>}
-            </div>
-          </header>
-
           {/* 2. Four Sharp Financial Summary Cards */}
-          <div className="print-break-inside-avoid mb-5 grid grid-cols-1 divide-y divide-sd-border border border-sd-border border-t-[3px] border-t-sd-forest bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
-            <div className="p-5 transition-colors hover:bg-sd-ivory-soft/50">
-              <small className="block text-[11px] font-bold uppercase tracking-wider text-sd-muted">
+          <div
+            data-pdf-block="kpis"
+            className="print-break-inside-avoid mb-5 grid grid-cols-1 divide-y divide-[#D5CCB9] border border-[#D5CCB9] border-t-[3px] border-t-[#173F35] bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+          >
+            <div className="p-5">
+              <small className="block text-[11px] font-bold uppercase tracking-wider text-[#4A5853]">
                 Rent collected
               </small>
-              <b className="tabular-nums mt-1.5 block font-display text-2xl font-bold tracking-tight text-sd-ink">
+              <b className="tabular-nums mt-1.5 block font-sans text-2xl font-bold text-[#131D1A]">
                 {formatINR(snapshot.financials.totalRentCollected)}
               </b>
-              <span className="mt-1 block text-xs text-sd-muted">
+              <span className="mt-1 block text-xs text-[#4A5853]">
                 {snapshot.financials.collectionPercentage}% of{' '}
                 {formatINR(snapshot.financials.totalRentDue)} due
               </span>
             </div>
 
-            <div className="p-5 transition-colors hover:bg-sd-ivory-soft/50">
-              <small className="block text-[11px] font-bold uppercase tracking-wider text-sd-muted">
+            <div className="p-5">
+              <small className="block text-[11px] font-bold uppercase tracking-wider text-[#4A5853]">
                 Expenses
               </small>
-              <b className="tabular-nums mt-1.5 block font-display text-2xl font-bold tracking-tight text-sd-ink">
+              <b className="tabular-nums mt-1.5 block font-sans text-2xl font-bold text-[#131D1A]">
                 {formatINR(snapshot.financials.totalPaidExpenses)}
               </b>
-              <span className="mt-1 block text-xs text-sd-muted">
+              <span className="mt-1 block text-xs text-[#4A5853]">
                 {snapshot.financials.paidExpenseCount} paid item
                 {snapshot.financials.paidExpenseCount === 1 ? '' : 's'}
                 {snapshot.financials.totalPendingExpenses > 0
@@ -410,139 +425,137 @@ export function DashboardPreviewPage({
               </span>
             </div>
 
-            <div className="p-5 transition-colors hover:bg-sd-ivory-soft/50">
-              <small className="block text-[11px] font-bold uppercase tracking-wider text-sd-muted">
+            <div className="p-5">
+              <small className="block text-[11px] font-bold uppercase tracking-wider text-[#4A5853]">
                 Management fee
               </small>
-              <b className="tabular-nums mt-1.5 block font-display text-2xl font-bold tracking-tight text-sd-ink">
+              <b className="tabular-nums mt-1.5 block font-sans text-2xl font-bold text-[#131D1A]">
                 {formatINR(snapshot.financials.managementFee)}
               </b>
-              <span className="mt-1 block text-xs text-sd-muted">Configured monthly fee</span>
+              <span className="mt-1 block text-xs text-[#4A5853]">Configured monthly fee</span>
             </div>
 
-            <div className="bg-sd-forest p-5 text-sd-ivory">
-              <small className="block text-[11px] font-bold uppercase tracking-wider text-[#C6D5CF]">
+            <div className="bg-[#173F35] p-5 text-[#F4F0E6]">
+              <small className="block text-[11px] font-bold uppercase tracking-wider text-[#DCE6E1]">
                 Payout to you
               </small>
-              <b className="tabular-nums mt-1.5 block font-display text-2xl font-bold tracking-tight text-white">
+              <b className="tabular-nums mt-1.5 block font-sans text-2xl font-bold text-white">
                 {formatINR(snapshot.financials.ownerPayout)}
               </b>
-              <span className="mt-1 block text-xs text-[#C6D5CF]">
+              <span className="mt-1 block text-xs text-[#DCE6E1]">
                 Collected − fee − expenses
               </span>
             </div>
           </div>
 
           {/* 3. Needs Your Action & 4. Maintenance Requests */}
-          <div className="grid gap-4 md:grid-cols-2">
-            <section className="print-break-inside-avoid sd-corner-brackets border border-sd-border bg-white p-5">
-              <h2 className="mb-3 flex items-center gap-2 border-b border-sd-ivory pb-2 font-display text-base font-bold uppercase tracking-wide text-sd-forest">
-                <span className="inline-block h-2 w-2 bg-sd-forest" aria-hidden="true" />
-                Needs your action
-              </h2>
-              {snapshot.action_items.filter((a) => a.status === 'pending').length === 0 ? (
-                <p className="text-sm text-sd-muted">Nothing needs your action right now.</p>
-              ) : (
-                <div className="divide-y divide-sd-ivory">
-                  {snapshot.action_items
-                    .filter((a) => a.status === 'pending')
-                    .map((a) => (
-                      <div key={a.id} className="flex items-center justify-between gap-3 py-2.5">
-                        <div>
-                          <p className="text-sm font-medium text-sd-ink">{a.description}</p>
-                          {a.due_date && (
-                            <span className="text-xs text-sd-muted">Due: {a.due_date}</span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          disabled={Boolean(frozenSnapshot)}
-                          onClick={() => handleToggleActionInPreview(a.id, a.status)}
-                          className="shrink-0 border border-sd-forest bg-sd-ivory-soft px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-sd-forest transition-colors hover:bg-sd-forest hover:text-sd-ivory disabled:cursor-default disabled:hover:bg-sd-ivory-soft disabled:hover:text-sd-forest"
-                        >
-                          {a.button_label || 'Action'}
-                        </button>
-                      </div>
-                    ))}
-                </div>
-              )}
-
-              {snapshot.action_items.some((a) => a.status === 'completed') && (
-                <div className="mt-4 border-t border-dashed border-sd-border pt-3">
-                  <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-sd-muted">
-                    Completed
-                  </div>
-                  {snapshot.action_items
-                    .filter((a) => a.status === 'completed')
-                    .map((a) => (
-                      <div
-                        key={a.id}
-                        className="flex items-center justify-between gap-2 py-1 text-xs text-sd-muted"
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-sd-forest" aria-hidden="true" />
-                          {a.description}
-                        </span>
-                        {!frozenSnapshot && (
+          <div className="space-y-4">
+            <div
+              data-pdf-block="actions-maint"
+              className="grid gap-4 md:grid-cols-2"
+            >
+              <section className="print-break-inside-avoid sd-corner-brackets border border-[#D5CCB9] bg-white p-5">
+                <SheetSectionHeading title="Needs your action" />
+                {snapshot.action_items.filter((a) => a.status === 'pending').length === 0 ? (
+                  <p className="text-sm text-[#4A5853]">Nothing needs your action right now.</p>
+                ) : (
+                  <div className="divide-y divide-[#EFEAE0]">
+                    {snapshot.action_items
+                      .filter((a) => a.status === 'pending')
+                      .map((a) => (
+                        <div key={a.id} className="flex items-center justify-between gap-3 py-2.5">
+                          <div>
+                            <p className="text-sm font-medium text-[#131D1A]">{a.description}</p>
+                            {a.due_date && (
+                              <span className="text-xs text-[#4A5853]">Due: {a.due_date}</span>
+                            )}
+                          </div>
                           <button
                             type="button"
+                            disabled={Boolean(frozenSnapshot)}
                             onClick={() => handleToggleActionInPreview(a.id, a.status)}
-                            className="text-[11px] font-semibold underline hover:text-sd-forest"
+                            className="shrink-0 border border-[#173F35] bg-[#FAF8F3] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#173F35] transition-colors hover:bg-[#173F35] hover:text-[#F4F0E6] disabled:cursor-default disabled:hover:bg-[#FAF8F3] disabled:hover:text-[#173F35]"
                           >
-                            Undo
+                            {a.button_label || 'Action'}
                           </button>
-                        )}
+                        </div>
+                      ))}
+                  </div>
+                )}
+
+                {snapshot.action_items.some((a) => a.status === 'completed') && (
+                  <div className="mt-4 border-t border-dashed border-[#D5CCB9] pt-3">
+                    <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#4A5853]">
+                      Completed
+                    </div>
+                    {snapshot.action_items
+                      .filter((a) => a.status === 'completed')
+                      .map((a) => (
+                        <div
+                          key={a.id}
+                          className="flex items-center justify-between gap-2 py-1 text-xs text-[#4A5853]"
+                        >
+                          <span className="flex items-center gap-1.5">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#173F35]" aria-hidden="true" />
+                            {a.description}
+                          </span>
+                          {!frozenSnapshot && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleActionInPreview(a.id, a.status)}
+                              className="text-[11px] font-semibold underline hover:text-[#173F35]"
+                            >
+                              Undo
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </section>
+
+              <section className="print-break-inside-avoid sd-corner-brackets border border-[#D5CCB9] bg-white p-5">
+                <SheetSectionHeading title="Maintenance requests" />
+                {snapshot.maintenance_requests.length === 0 ? (
+                  <p className="text-sm text-[#4A5853]">No open requests for this month.</p>
+                ) : (
+                  <div className="divide-y divide-[#EFEAE0]">
+                    {snapshot.maintenance_requests.map((m) => (
+                      <div key={m.id} className="py-2.5">
+                        <p className="text-sm font-medium text-[#131D1A]">{m.issue_description}</p>
+                        <p className="mt-0.5 text-xs text-[#4A5853]">
+                          {m.property_name} · <strong className="text-[#173F35]">{m.current_status}</strong>
+                          {m.estimated_cost != null && m.estimated_cost > 0
+                            ? ` · Est: ${formatINR(m.estimated_cost)}`
+                            : ''}
+                          {m.actual_cost != null && m.actual_cost > 0
+                            ? ` · Actual: ${formatINR(m.actual_cost)}`
+                            : ''}
+                          {m.completion_date ? ` · ${m.completion_date}` : ''}
+                        </p>
+                        {m.notes && <p className="mt-0.5 text-xs text-[#4A5853]">{m.notes}</p>}
                       </div>
                     ))}
-                </div>
-              )}
-            </section>
-
-            <section className="print-break-inside-avoid sd-corner-brackets border border-sd-border bg-white p-5">
-              <h2 className="mb-3 flex items-center gap-2 border-b border-sd-ivory pb-2 font-display text-base font-bold uppercase tracking-wide text-sd-forest">
-                <span className="inline-block h-2 w-2 bg-sd-forest" aria-hidden="true" />
-                Maintenance requests
-              </h2>
-              {snapshot.maintenance_requests.length === 0 ? (
-                <p className="text-sm text-sd-muted">No open requests for this month.</p>
-              ) : (
-                <div className="divide-y divide-sd-ivory">
-                  {snapshot.maintenance_requests.map((m) => (
-                    <div key={m.id} className="py-2.5">
-                      <p className="text-sm font-medium text-sd-ink">{m.issue_description}</p>
-                      <p className="mt-0.5 text-xs text-sd-muted">
-                        {m.property_name} · <strong className="text-sd-forest">{m.current_status}</strong>
-                        {m.estimated_cost != null && m.estimated_cost > 0
-                          ? ` · Est: ${formatINR(m.estimated_cost)}`
-                          : ''}
-                        {m.actual_cost != null && m.actual_cost > 0
-                          ? ` · Actual: ${formatINR(m.actual_cost)}`
-                          : ''}
-                        {m.completion_date ? ` · ${m.completion_date}` : ''}
-                      </p>
-                      {m.notes && <p className="mt-0.5 text-xs text-sd-muted">{m.notes}</p>}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
+                  </div>
+                )}
+              </section>
+            </div>
 
             {/* 5. Rent by Property */}
-            <section className="border border-sd-border bg-white p-5 md:col-span-2">
-              <h2 className="mb-3 flex items-center gap-2 border-b border-sd-ivory pb-2 font-display text-base font-bold uppercase tracking-wide text-sd-forest">
-                <span className="inline-block h-2 w-2 bg-sd-forest" aria-hidden="true" />
-                Rent by property
-              </h2>
+            <section className="border border-[#D5CCB9] bg-white p-5">
               {snapshot.properties.length === 0 ? (
-                <p className="text-sm text-sd-muted">No properties recorded for this period.</p>
+                <div data-pdf-block="rent-empty">
+                  <SheetSectionHeading title="Rent by property" />
+                  <p className="text-sm text-[#4A5853]">No properties recorded for this period.</p>
+                </div>
               ) : (
-                <div className="divide-y divide-sd-ivory">
-                  {snapshot.properties.map((p) => {
+                <div className="divide-y divide-[#EFEAE0]">
+                  {snapshot.properties.map((p, idx) => {
                     const cls =
                       p.payment_status === 'Paid'
-                        ? 'border-[#173F35] bg-[#EDF5F1] text-sd-forest'
+                        ? 'border-[#173F35] bg-[#EDF5F1] text-[#173F35]'
                         : p.payment_status === 'Partially Paid'
-                          ? 'border-[#5D5342] bg-sd-ivory text-[#4A4133]'
+                          ? 'border-[#8B5E2B] bg-[#FBF4EA] text-[#7A4F1D]'
                           : 'border-[#8E2A2B] bg-[#FDF0F0] text-[#8E2A2B]';
                     const lbl =
                       p.payment_status === 'Paid'
@@ -551,13 +564,13 @@ export function DashboardPreviewPage({
                           ? 'Part paid'
                           : 'Unpaid';
 
-                    return (
-                      <div key={p.property_id} className="print-break-inside-avoid py-3 first:pt-1 last:pb-1">
+                    const rowNode = (
+                      <div className="print-break-inside-avoid py-3 first:pt-1 last:pb-1">
                         <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <div className="font-semibold text-sd-ink">{p.property_name}</div>
-                            <div className="tabular-nums text-xs text-sd-muted">
-                              Tenant: <strong className="text-sd-ink">{p.tenant_name}</strong> ·{' '}
+                            <div className="font-semibold text-[#131D1A]">{p.property_name}</div>
+                            <div className="tabular-nums text-xs text-[#4A5853]">
+                              Tenant: <strong className="text-[#131D1A]">{p.tenant_name}</strong> ·{' '}
                               {formatINR(p.amount_collected)} of {formatINR(p.rent_due)} ({p.collection_pct}%)
                               {p.advance_applied > 0
                                 ? ` · Advance applied: ${formatINR(p.advance_applied)}`
@@ -573,15 +586,30 @@ export function DashboardPreviewPage({
                           <span className={`sd-stamp ${cls}`}>{lbl}</span>
                         </div>
                         <div
-                          className="h-2.5 overflow-hidden border border-sd-border bg-sd-ivory"
+                          className="h-2.5 overflow-hidden border border-[#C9C0AE] bg-[#F4F0E6]"
                           role="img"
                           aria-label={`${p.collection_pct}% collected`}
                         >
                           <div
-                            className="h-full bg-sd-forest transition-all duration-500"
+                            className="h-full bg-[#173F35] transition-all duration-500"
                             style={{ width: `${Math.min(100, Math.max(0, p.collection_pct))}%` }}
                           />
                         </div>
+                      </div>
+                    );
+
+                    if (idx === 0) {
+                      return (
+                        <div key={p.property_id} data-pdf-block="rent-head-first">
+                          <SheetSectionHeading title="Rent by property" />
+                          {rowNode}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div key={p.property_id} data-pdf-block={`rent-row-${idx}`}>
+                        {rowNode}
                       </div>
                     );
                   })}
@@ -590,35 +618,38 @@ export function DashboardPreviewPage({
             </section>
 
             {/* 6. Expenses This Month */}
-            <section className="border border-sd-border bg-white p-5 md:col-span-2">
-              <h2 className="mb-3 flex items-center gap-2 border-b border-sd-ivory pb-2 font-display text-base font-bold uppercase tracking-wide text-sd-forest">
-                <span className="inline-block h-2 w-2 bg-sd-forest" aria-hidden="true" />
-                Expenses this month
-              </h2>
+            <section className="border border-[#D5CCB9] bg-white p-5">
+              <div data-pdf-block="exp-header">
+                <SheetSectionHeading title="Expenses this month" />
+              </div>
               <div className="table-wrapper" tabIndex={0} role="region" aria-label="Expenses this month">
                 <table className="w-full min-w-[480px] border-collapse text-sm">
                   <thead>
-                    <tr className="border-b-2 border-sd-forest bg-sd-ivory-soft text-left text-[11px] font-bold uppercase tracking-wider text-sd-forest">
+                    <tr className="border-b-2 border-[#173F35] bg-[#FAF8F3] text-left text-[11px] font-bold uppercase tracking-wider text-[#173F35]">
                       <th className="px-3 py-2.5">Property</th>
                       <th className="px-3 py-2.5">Description</th>
                       <th className="px-3 py-2.5">Status</th>
                       <th className="px-3 py-2.5 text-right">Cost</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-sd-ivory">
+                  <tbody className="divide-y divide-[#EFEAE0]">
                     {snapshot.expenses.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="px-3 py-4 text-center text-xs text-sd-muted">
+                      <tr data-pdf-block="exp-empty">
+                        <td colSpan={4} className="px-3 py-4 text-center text-xs text-[#4A5853]">
                           No expenses recorded for this month.
                         </td>
                       </tr>
                     ) : (
-                      snapshot.expenses.map((e) => (
-                        <tr key={e.id} className="even:bg-[#FCFBF8]">
-                          <td className="px-3 py-2.5 font-semibold text-sd-ink">{e.property_name}</td>
-                          <td className="px-3 py-2.5">
+                      snapshot.expenses.map((e, idx) => (
+                        <tr
+                          key={e.id}
+                          data-pdf-block={`exp-row-${idx}`}
+                          className="even:bg-[#FCFBF8]"
+                        >
+                          <td className="px-3 py-2.5 font-semibold text-[#131D1A]">{e.property_name}</td>
+                          <td className="px-3 py-2.5 text-[#131D1A]">
                             <div>{e.description}</div>
-                            <div className="text-xs text-sd-muted">
+                            <div className="text-xs text-[#4A5853]">
                               {e.category}
                               {e.expense_date ? ` · ${e.expense_date}` : ''}
                             </div>
@@ -627,14 +658,14 @@ export function DashboardPreviewPage({
                             <span
                               className={`sd-stamp ${
                                 e.payment_status === 'Paid'
-                                  ? 'border-sd-forest bg-[#EDF5F1] text-sd-forest'
-                                  : 'border-[#5D5342] bg-sd-ivory text-[#4A4133]'
+                                  ? 'border-[#173F35] bg-[#EDF5F1] text-[#173F35]'
+                                  : 'border-[#8B5E2B] bg-[#FBF4EA] text-[#7A4F1D]'
                               }`}
                             >
                               {e.payment_status}
                             </span>
                           </td>
-                          <td className="tabular-nums px-3 py-2.5 text-right font-semibold text-sd-ink">
+                          <td className="tabular-nums px-3 py-2.5 text-right font-semibold text-[#131D1A]">
                             {formatINR(e.amount)}
                           </td>
                         </tr>
@@ -642,7 +673,10 @@ export function DashboardPreviewPage({
                     )}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t-2 border-sd-forest bg-sd-ivory-soft font-bold text-sd-forest">
+                    <tr
+                      data-pdf-block="exp-total"
+                      className="border-t-2 border-[#173F35] bg-[#FAF8F3] font-bold text-[#173F35]"
+                    >
                       <td colSpan={3} className="px-3 py-2.5">
                         Total paid expenses
                       </td>
@@ -653,7 +687,10 @@ export function DashboardPreviewPage({
                   </tfoot>
                 </table>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-sd-border border-l-4 border-l-sd-forest bg-sd-ivory-soft px-3.5 py-2.5 text-xs text-sd-forest">
+              <div
+                data-pdf-block="exp-reconcile"
+                className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-[#D5CCB9] border-l-4 border-l-[#173F35] bg-[#FAF8F3] px-3.5 py-2.5 text-xs text-[#173F35]"
+              >
                 <span>
                   <strong>Net Payout Reconciliation:</strong>{' '}
                   {formatINR(snapshot.financials.totalRentCollected)} (Collected) −{' '}
@@ -666,12 +703,12 @@ export function DashboardPreviewPage({
 
             {/* 7. Additional Notes */}
             {snapshot.statement.additional_notes?.trim() && (
-              <section className="print-break-inside-avoid border border-sd-border bg-white p-5 md:col-span-2">
-                <h2 className="mb-2 flex items-center gap-2 border-b border-sd-ivory pb-2 font-display text-base font-bold uppercase tracking-wide text-sd-forest">
-                  <span className="inline-block h-2 w-2 bg-sd-forest" aria-hidden="true" />
-                  Additional Notes &amp; Advisory Remarks
-                </h2>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-sd-ink">
+              <section
+                data-pdf-block="notes"
+                className="print-break-inside-avoid border border-[#D5CCB9] bg-white p-5"
+              >
+                <SheetSectionHeading title="Additional Notes & Advisory Remarks" />
+                <p className="whitespace-pre-line text-sm leading-relaxed text-[#131D1A]">
                   {snapshot.statement.additional_notes}
                 </p>
               </section>
@@ -679,9 +716,12 @@ export function DashboardPreviewPage({
           </div>
 
           {/* Official SD Consulting Footer & Signatory Seal */}
-          <footer className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-sd-forest pt-4 text-xs text-sd-muted">
+          <footer
+            data-pdf-block="footer"
+            className="print-break-inside-avoid mt-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-[#173F35] pt-4 text-xs text-[#4A5853]"
+          >
             <div>
-              <strong className="uppercase tracking-wider text-sd-forest">
+              <strong className="uppercase tracking-wider text-[#173F35]">
                 SD Consulting · Private &amp; Confidential
               </strong>
               <div className="mt-0.5">
@@ -689,12 +729,12 @@ export function DashboardPreviewPage({
                 {snapshot.statement.period_label}.
               </div>
             </div>
-            <div className="border border-sd-forest bg-white px-4 py-2 text-right">
-              <div className="flex items-center justify-end gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sd-muted">
-                <span className="inline-block h-1.5 w-1.5 bg-sd-bronze" aria-hidden="true" />
+            <div className="border border-[#173F35] bg-[#FAF8F3] px-4 py-2 text-right">
+              <div className="flex items-center justify-end gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#4A5853]">
+                <span className="inline-block h-1.5 w-1.5 bg-[#A77B4F]" aria-hidden="true" />
                 Certified Portfolio Statement
               </div>
-              <strong className="mt-0.5 block text-sd-forest">{advisorName}</strong>
+              <strong className="mt-0.5 block text-[#173F35]">{advisorName}</strong>
               <span className="text-[11px]">
                 Issued{' '}
                 {new Date(snapshot.generated_at).toLocaleDateString('en-IN', {

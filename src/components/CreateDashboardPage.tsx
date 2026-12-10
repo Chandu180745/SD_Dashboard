@@ -471,10 +471,7 @@ export function CreateDashboardPage({
       <div className="sd-card-accent p-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-sd-bronze">
-              Monthly Statement Ledger
-            </div>
-            <h1 className="mt-0.5 font-display text-2xl font-bold text-sd-forest">
+            <h1 className="font-display text-2xl font-bold text-sd-forest">
               Create Monthly Dashboard
             </h1>
             <p className="mt-0.5 text-sm text-sd-muted">
@@ -547,8 +544,8 @@ export function CreateDashboardPage({
               <span
                 className={`sd-stamp ${
                   bundle.statement.status === 'finalized'
-                    ? 'border-[#173F35] bg-[#EDF5F1] text-sd-forest'
-                    : 'border-[#A77B4F] bg-sd-bronze-soft text-[#7C552C]'
+                    ? 'sd-badge-ok'
+                    : 'sd-badge-warn'
                 }`}
               >
                 {bundle.statement.status === 'finalized' ? 'Finalized' : 'Draft'}
@@ -596,7 +593,7 @@ export function CreateDashboardPage({
       ) : (
         <>
           {/* Sticky Live Financial Telemetry Ribbon (stays visible while scrolling sections) */}
-          <div className="sticky top-[52px] z-10 grid border border-sd-forest bg-white shadow-[0_6px_18px_rgba(23,63,53,0.1)] sm:grid-cols-2 lg:top-[48px] lg:grid-cols-4 lg:divide-x lg:divide-sd-border">
+          <div className="sticky top-[62px] z-10 grid border border-sd-forest bg-sd-surface shadow-[0_6px_18px_rgba(0,0,0,0.12)] sm:grid-cols-2 lg:top-[64px] lg:grid-cols-4 lg:divide-x lg:divide-sd-border">
             <div className="border-b border-sd-border p-4 lg:border-b-0">
               <div className="text-[11px] font-bold uppercase tracking-wider text-sd-muted">
                 Rent Collected
@@ -701,10 +698,10 @@ export function CreateDashboardPage({
 
                       const statusCls =
                         computed.paymentStatus === 'Paid'
-                          ? 'bg-[#EDF5F1] text-sd-forest border-[#BDD9CC]'
+                          ? 'sd-badge-ok'
                           : computed.paymentStatus === 'Partially Paid'
-                            ? 'bg-[#FBF4EA] text-[#8B5E2B] border-[#E8CFAF]'
-                            : 'bg-[#FDF0F0] text-[#8E2A2B] border-[#E7BABA]';
+                            ? 'sd-badge-warn'
+                            : 'sd-badge-bad';
 
                       return (
                         <tr key={rec.id} className="hover:bg-sd-ivory-soft/50">
@@ -859,7 +856,7 @@ export function CreateDashboardPage({
                       .map((p) => (
                         <div
                           key={p.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sd-border bg-white px-3 py-2 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sd-border bg-sd-surface px-3 py-2 text-xs"
                         >
                           <div>
                             <span className="font-semibold text-sd-forest">{formatINR(p.amount)}</span>{' '}
@@ -1094,7 +1091,7 @@ export function CreateDashboardPage({
                 <input
                   id="exp-file"
                   type="file"
-                  className="block w-full text-xs text-sd-muted file:mr-2 file:rounded-md file:border file:border-sd-border file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-sd-forest"
+                  className="block w-full text-xs text-sd-muted file:mr-2 file:border file:border-sd-border file:bg-sd-surface file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-sd-forest"
                   onChange={(e) => setExpFile(e.target.files?.[0] ?? null)}
                 />
               </div>
@@ -1153,8 +1150,8 @@ export function CreateDashboardPage({
                             onClick={() => handleToggleExpenseStatus(exp)}
                             className={`sd-stamp ${
                               exp.payment_status === 'Paid'
-                                ? 'border-[#173F35] bg-[#EDF5F1] text-sd-forest'
-                                : 'border-[#5D5342] bg-sd-ivory text-[#4A4133]'
+                                ? 'sd-badge-ok'
+                                : 'sd-badge-warn'
                             }`}
                           >
                             {exp.payment_status}
@@ -1174,7 +1171,7 @@ export function CreateDashboardPage({
                                 label: exp.description,
                               })
                             }
-                            className="rounded p-1 text-[#8E2A2B] hover:bg-[#FDF2F2]"
+                            className="sd-badge-bad border p-1"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1431,7 +1428,7 @@ export function CreateDashboardPage({
                             label: m.issue_description,
                           })
                         }
-                        className="rounded p-1 text-[#8E2A2B] hover:bg-[#FDF2F2]"
+                        className="sd-badge-bad border p-1"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1546,7 +1543,7 @@ export function CreateDashboardPage({
                           className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
                             act.status === 'completed'
                               ? 'border-sd-border bg-sd-ivory text-sd-muted'
-                              : 'border-sd-bronze bg-white text-sd-forest hover:bg-sd-bronze-soft'
+                              : 'border-sd-bronze bg-sd-surface text-sd-forest hover:bg-sd-bronze-soft'
                           }`}
                         >
                           {act.status === 'completed' ? 'Completed ✓' : act.button_label}
@@ -1561,7 +1558,7 @@ export function CreateDashboardPage({
                               label: act.description,
                             })
                           }
-                          className="rounded p-1 text-[#8E2A2B] hover:bg-[#FDF2F2]"
+                          className="sd-badge-bad border p-1"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

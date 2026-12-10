@@ -86,10 +86,7 @@ export function SavedReportsPage({
   return (
     <div className="space-y-6">
       <div className="sd-card-accent sd-corner-brackets p-5">
-        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-sd-muted">
-          Report Archive · A4 PDF Vault
-        </div>
-        <h1 className="mt-0.5 font-display text-2xl font-bold text-sd-forest">Saved Reports</h1>
+        <h1 className="font-display text-2xl font-bold text-sd-forest">Saved Reports</h1>
         <p className="mt-0.5 text-sm text-sd-muted">
           Search, preview, download, or regenerate previously generated owner dashboard PDFs.
         </p>

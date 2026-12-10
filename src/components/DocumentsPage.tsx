@@ -110,10 +110,7 @@ export function DocumentsPage({
   return (
     <div className="space-y-6">
       <div className="sd-card-accent sd-corner-brackets p-5">
-        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-sd-muted">
-          Asset Vault · Deeds &amp; Bills
-        </div>
-        <h1 className="mt-0.5 font-display text-2xl font-bold text-sd-forest">Property Documents</h1>
+        <h1 className="font-display text-2xl font-bold text-sd-forest">Property Documents</h1>
         <p className="mt-0.5 text-sm text-sd-muted">
           Lightweight storage for rental agreements, expense receipts, and maintenance bills.
         </p>
@@ -257,7 +254,7 @@ export function DocumentsPage({
                     type="button"
                     aria-label={`Delete ${doc.file_name}`}
                     onClick={() => setConfirmDoc(doc)}
-                    className="rounded p-1.5 text-[#8E2A2B] hover:bg-[#FDF2F2]"
+                    className="sd-badge-bad border p-1.5"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
