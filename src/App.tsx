@@ -329,6 +329,26 @@ export function App() {
   const revealWhenExpanded = railPinned
     ? 'opacity-100 translate-x-0'
     : 'lg:opacity-0 lg:-translate-x-2 lg:group-hover/rail:opacity-100 lg:group-hover/rail:translate-x-0 lg:group-focus-within/rail:opacity-100 lg:group-focus-within/rail:translate-x-0';
+  const fadeWhenExpanded = railPinned
+    ? 'opacity-100'
+    : 'lg:opacity-0 lg:group-hover/rail:opacity-100 lg:group-focus-within/rail:opacity-100';
+  const inlineWhenExpanded = railPinned
+    ? 'inline'
+    : 'lg:hidden lg:group-hover/rail:inline lg:group-focus-within/rail:inline';
+  const expandedGridCols: Record<2 | 3, string> = {
+    2: railPinned
+      ? 'grid-cols-2'
+      : 'grid-cols-2 lg:grid-cols-1 lg:group-hover/rail:grid-cols-2 lg:group-focus-within/rail:grid-cols-2',
+    3: railPinned
+      ? 'grid-cols-3'
+      : 'grid-cols-3 lg:grid-cols-1 lg:group-hover/rail:grid-cols-3 lg:group-focus-within/rail:grid-cols-3',
+  };
+  const telemetryItems = [
+    { label: 'Clients', value: portfolio.customers.length },
+    { label: 'Properties', value: portfolio.properties.length },
+    { label: 'Monthly Rent Roll', value: formatINR(totalMonthlyRentRoll) },
+    { label: 'PDFs Archived', value: portfolio.generatedReports.length },
+  ];
 
   return (
     <div className="flex min-h-screen bg-sd-ivory text-sd-ink">
@@ -490,23 +510,13 @@ export function App() {
                 <Palette className="h-4 w-4 text-sd-bronze-light" aria-hidden="true" />
               </div>
               <div
-                className={`flex-1 whitespace-nowrap text-[11px] font-semibold transition-opacity duration-200 ${
-                  railPinned
-                    ? 'opacity-100'
-                    : 'lg:opacity-0 lg:group-hover/rail:opacity-100 lg:group-focus-within/rail:opacity-100'
-                }`}
+                className={`flex-1 whitespace-nowrap text-[11px] font-semibold transition-opacity duration-200 ${fadeWhenExpanded}`}
               >
                 Theme Color
               </div>
             </div>
 
-            <div
-              className={`mt-2 grid gap-1.5 ${
-                railPinned
-                  ? 'grid-cols-3'
-                  : 'grid-cols-3 lg:grid-cols-1 lg:group-hover/rail:grid-cols-3 lg:group-focus-within/rail:grid-cols-3'
-              }`}
-            >
+            <div className={`mt-2 grid gap-1.5 ${expandedGridCols[3]}`}>
               {BRAND_THEMES.map((t) => {
                 const selected = brandTheme === t.id;
                 const dotColor = resolvedScheme === 'dark' ? t.darkSwatch : t.swatch;
@@ -530,13 +540,7 @@ export function App() {
                     >
                       {selected && <Check className="h-2.5 w-2.5 text-white drop-shadow" />}
                     </span>
-                    <span
-                      className={`truncate ${
-                        railPinned
-                          ? 'inline'
-                          : 'lg:hidden lg:group-hover/rail:inline lg:group-focus-within/rail:inline'
-                      }`}
-                    >
+                    <span className={`truncate ${inlineWhenExpanded}`}>
                       {t.id === 'green' ? 'Green' : t.id === 'navy' ? 'Navy' : 'Maroon'}
                     </span>
                   </button>
@@ -565,22 +569,12 @@ export function App() {
                   <Sun className="h-4 w-4 text-sd-bronze-light" aria-hidden="true" />
                 )}
               </span>
-              <span
-                className={`whitespace-nowrap transition-opacity duration-200 ${
-                  railPinned
-                    ? 'opacity-100'
-                    : 'lg:opacity-0 lg:group-hover/rail:opacity-100 lg:group-focus-within/rail:opacity-100'
-                }`}
-              >
+              <span className={`whitespace-nowrap transition-opacity duration-200 ${fadeWhenExpanded}`}>
                 {resolvedScheme === 'dark' ? 'Dark Mode' : 'Light Mode'}
               </span>
             </span>
             <span
-              className={`shrink-0 border border-white/30 px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${
-                railPinned
-                  ? 'inline-block'
-                  : 'lg:hidden lg:group-hover/rail:inline-block lg:group-focus-within/rail:inline-block'
-              }`}
+              className={`shrink-0 border border-white/30 px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${inlineWhenExpanded}`}
             >
               {resolvedScheme === 'dark' ? 'ON' : 'OFF'}
             </span>
@@ -604,11 +598,7 @@ export function App() {
                 )}
               </span>
               <span
-                className={`whitespace-nowrap font-medium transition-opacity duration-200 ${
-                  railPinned
-                    ? 'opacity-100'
-                    : 'lg:opacity-0 lg:group-hover/rail:opacity-100 lg:group-focus-within/rail:opacity-100'
-                }`}
+                className={`whitespace-nowrap font-medium transition-opacity duration-200 ${fadeWhenExpanded}`}
               >
                 {activeMode === 'supabase' ? 'Supabase Live' : 'Saved on PC Disk'}
               </span>
@@ -617,55 +607,36 @@ export function App() {
           </div>
 
           {activeMode === 'local-preview' && (
-            <div
-              className={`grid gap-1.5 ${
-                railPinned
-                  ? 'grid-cols-2'
-                  : 'grid-cols-2 lg:grid-cols-1 lg:group-hover/rail:grid-cols-2 lg:group-focus-within/rail:grid-cols-2'
-              }`}
-            >
-              <button
-                type="button"
-                title="Export Backup JSON"
-                onClick={handleExportBackup}
-                style={{
-                  backgroundColor: 'var(--sd-brand-panel-dark)',
-                  borderColor: 'var(--sd-brand-panel-border)',
-                }}
-                className="flex items-center justify-center gap-1.5 border px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider transition-colors hover:bg-white/10"
-              >
-                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span
-                  className={`whitespace-nowrap ${
-                    railPinned
-                      ? 'inline'
-                      : 'lg:hidden lg:group-hover/rail:inline lg:group-focus-within/rail:inline'
-                  }`}
+            <div className={`grid gap-1.5 ${expandedGridCols[2]}`}>
+              {[
+                {
+                  label: 'Backup',
+                  title: 'Export Backup JSON',
+                  Icon: Download,
+                  onClick: handleExportBackup,
+                },
+                {
+                  label: 'Restore',
+                  title: 'Restore Backup JSON',
+                  Icon: Upload,
+                  onClick: () => importInputRef.current?.click(),
+                },
+              ].map(({ label, title, Icon, onClick }) => (
+                <button
+                  key={label}
+                  type="button"
+                  title={title}
+                  onClick={onClick}
+                  style={{
+                    backgroundColor: 'var(--sd-brand-panel-dark)',
+                    borderColor: 'var(--sd-brand-panel-border)',
+                  }}
+                  className="flex items-center justify-center gap-1.5 border px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider transition-colors hover:bg-white/10"
                 >
-                  Backup
-                </span>
-              </button>
-              <button
-                type="button"
-                title="Restore Backup JSON"
-                onClick={() => importInputRef.current?.click()}
-                style={{
-                  backgroundColor: 'var(--sd-brand-panel-dark)',
-                  borderColor: 'var(--sd-brand-panel-border)',
-                }}
-                className="flex items-center justify-center gap-1.5 border px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider transition-colors hover:bg-white/10"
-              >
-                <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span
-                  className={`whitespace-nowrap ${
-                    railPinned
-                      ? 'inline'
-                      : 'lg:hidden lg:group-hover/rail:inline lg:group-focus-within/rail:inline'
-                  }`}
-                >
-                  Restore
-                </span>
-              </button>
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className={`whitespace-nowrap ${inlineWhenExpanded}`}>{label}</span>
+                </button>
+              ))}
               <input
                 ref={importInputRef}
                 type="file"
@@ -684,15 +655,7 @@ export function App() {
               className="flex w-full items-center justify-center gap-2 border border-white/30 px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wider transition-colors hover:bg-white/10"
             >
               <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span
-                className={`whitespace-nowrap ${
-                  railPinned
-                    ? 'inline'
-                    : 'lg:hidden lg:group-hover/rail:inline lg:group-focus-within/rail:inline'
-                }`}
-              >
-                Connect Supabase
-              </span>
+              <span className={`whitespace-nowrap ${inlineWhenExpanded}`}>Connect Supabase</span>
             </button>
           )}
         </div>
@@ -743,41 +706,17 @@ export function App() {
             }`}
           >
             <div className="flex items-center gap-6 text-[11px]">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold uppercase tracking-widest text-sd-muted">
-                  Clients
-                </span>
-                <span className="tabular-nums font-bold text-sd-forest">
-                  {portfolio.customers.length}
-                </span>
-              </div>
-              <span className="text-sd-border">|</span>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold uppercase tracking-widest text-sd-muted">
-                  Properties
-                </span>
-                <span className="tabular-nums font-bold text-sd-forest">
-                  {portfolio.properties.length}
-                </span>
-              </div>
-              <span className="text-sd-border">|</span>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold uppercase tracking-widest text-sd-muted">
-                  Monthly Rent Roll
-                </span>
-                <span className="tabular-nums font-bold text-sd-forest">
-                  {formatINR(totalMonthlyRentRoll)}
-                </span>
-              </div>
-              <span className="text-sd-border">|</span>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold uppercase tracking-widest text-sd-muted">
-                  PDFs Archived
-                </span>
-                <span className="tabular-nums font-bold text-sd-forest">
-                  {portfolio.generatedReports.length}
-                </span>
-              </div>
+              {telemetryItems.map((item, index) => (
+                <div key={item.label} className="flex items-center gap-6">
+                  {index > 0 && <span className="text-sd-border">|</span>}
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold uppercase tracking-widest text-sd-muted">
+                      {item.label}
+                    </span>
+                    <span className="tabular-nums font-bold text-sd-forest">{item.value}</span>
+                  </div>
+                </div>
+              ))}
             </div>
             <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-sd-forest">
               <span className="inline-block h-1.5 w-1.5 bg-sd-bronze" aria-hidden="true" />
