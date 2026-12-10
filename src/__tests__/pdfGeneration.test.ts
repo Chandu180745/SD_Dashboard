@@ -84,5 +84,13 @@ describe('SD Consulting Report HTML & PDF Snapshot Rendering', () => {
     expect(html).toContain('Expenses this month');
     expect(html).toContain('Additional Notes &amp; Advisory Remarks');
     expect(html).toContain('SD Consulting');
+
+    const navyHtml = buildReportHtml({ ...snapshot, brand_theme: 'navy' });
+    expect(navyHtml).toContain('#13294B');
+    expect(navyHtml).not.toContain('#173F35');
+
+    const maroonHtml = buildReportHtml({ ...snapshot, brand_theme: 'maroon' });
+    expect(maroonHtml).toContain('#5E1724');
+    expect(maroonHtml).not.toContain('#173F35');
   });
 });

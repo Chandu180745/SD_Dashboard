@@ -42,42 +42,75 @@ interface CanvasBlock {
   bottom: number;
 }
 
-const PRINT_CLONE_CSS = `
-  :root, :root[data-theme="light"] {
-    color-scheme: light !important;
-    --sd-forest-rgb: 23 63 53 !important;
-    --sd-forest-light-rgb: 34 89 75 !important;
-    --sd-forest-dark-rgb: 15 43 36 !important;
-    --sd-ivory-rgb: 244 240 230 !important;
-    --sd-ivory-soft-rgb: 250 248 243 !important;
-    --sd-surface-rgb: 255 255 255 !important;
-    --sd-bronze-rgb: 167 123 79 !important;
-    --sd-bronze-light-rgb: 192 150 107 !important;
-    --sd-bronze-soft-rgb: 237 228 214 !important;
-    --sd-border-rgb: 213 204 185 !important;
-    --sd-ink-rgb: 19 29 26 !important;
-    --sd-muted-rgb: 74 88 83 !important;
-  }
-  *, *::before, *::after {
-    animation: none !important;
-    animation-timeline: auto !important;
-    transition: none !important;
-    filter: none !important;
-    backdrop-filter: none !important;
-  }
-  .sd-page-enter,
-  .sd-scroll-reveal,
-  .print-sheet,
-  .print-sheet * {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .print-sheet {
-    box-shadow: none !important;
-    background-color: #FFFFFF !important;
-    color: #131D1A !important;
-  }
-`;
+const PDF_BRAND_PALETTES = {
+  green: {
+    accent: '#173F35',
+    accentDark: '#0F2B24',
+    accentTint: '#EDF5F1',
+    forestRgb: '23 63 53',
+    forestLightRgb: '34 89 75',
+    forestDarkRgb: '15 43 36',
+  },
+  navy: {
+    accent: '#13294B',
+    accentDark: '#0B1A33',
+    accentTint: '#EDF2FA',
+    forestRgb: '19 41 75',
+    forestLightRgb: '30 63 115',
+    forestDarkRgb: '11 26 51',
+  },
+  maroon: {
+    accent: '#5E1724',
+    accentDark: '#420E18',
+    accentTint: '#FAF0F2',
+    forestRgb: '94 23 36',
+    forestLightRgb: '125 33 50',
+    forestDarkRgb: '66 14 24',
+  },
+} as const;
+
+function buildPrintCloneCss(brandKey: keyof typeof PDF_BRAND_PALETTES): string {
+  const palette = PDF_BRAND_PALETTES[brandKey] ?? PDF_BRAND_PALETTES.green;
+  return `
+    :root, :root[data-theme="light"] {
+      color-scheme: light !important;
+      --sd-forest-rgb: ${palette.forestRgb} !important;
+      --sd-forest-light-rgb: ${palette.forestLightRgb} !important;
+      --sd-forest-dark-rgb: ${palette.forestDarkRgb} !important;
+      --sd-ivory-rgb: 244 240 230 !important;
+      --sd-ivory-soft-rgb: 250 248 243 !important;
+      --sd-surface-rgb: 255 255 255 !important;
+      --sd-bronze-rgb: 167 123 79 !important;
+      --sd-bronze-light-rgb: 192 150 107 !important;
+      --sd-bronze-soft-rgb: 237 228 214 !important;
+      --sd-border-rgb: 213 204 185 !important;
+      --sd-ink-rgb: 19 29 26 !important;
+      --sd-muted-rgb: 74 88 83 !important;
+    }
+    .print-sheet {
+      --pdf-accent: ${palette.accent} !important;
+      --pdf-accent-dark: ${palette.accentDark} !important;
+      --pdf-accent-tint: ${palette.accentTint} !important;
+      box-shadow: none !important;
+      background-color: #FFFFFF !important;
+      color: #131D1A !important;
+    }
+    *, *::before, *::after {
+      animation: none !important;
+      animation-timeline: auto !important;
+      transition: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+    }
+    .sd-page-enter,
+    .sd-scroll-reveal,
+    .print-sheet,
+    .print-sheet * {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  `;
+}
 
 function collectAtomicBlocks(root: HTMLElement, rootRect: DOMRect): CanvasBlock[] {
   const blocks: CanvasBlock[] = [];
@@ -91,12 +124,17 @@ function collectAtomicBlocks(root: HTMLElement, rootRect: DOMRect): CanvasBlock[
 }
 
 function applyPrintCloneStyles(clonedDoc: Document, clonedElement: HTMLElement): void {
+  const rawBrand = document.documentElement.dataset.brandTheme;
+  const brandKey: keyof typeof PDF_BRAND_PALETTES =
+    rawBrand === 'navy' || rawBrand === 'maroon' ? rawBrand : 'green';
+
   const meta = clonedDoc.querySelector('meta[name="color-scheme"]');
   if (meta) meta.setAttribute('content', 'light');
   clonedDoc.documentElement.dataset.theme = 'light';
+  clonedDoc.documentElement.dataset.brandTheme = brandKey;
 
   const style = clonedDoc.createElement('style');
-  style.textContent = PRINT_CLONE_CSS;
+  style.textContent = buildPrintCloneCss(brandKey);
   clonedDoc.head.appendChild(style);
 
   let ancestor = clonedElement.parentElement;

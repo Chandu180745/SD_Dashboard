@@ -3,12 +3,9 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Light Mode Palette Tokens */
-  --sd-forest-rgb: 23 63 53;
-  --sd-forest-light-rgb: 34 89 75;
-  --sd-forest-dark-rgb: 15 43 36;
+  /* Base Light Mode Surfaces & Neutrals */
   --sd-ivory-rgb: 244 240 230;
   --sd-ivory-soft-rgb: 250 248 243;
   --sd-surface-rgb: 255 255 255;
@@ -19,9 +16,6 @@
   --sd-ink-rgb: 20 30 27;
   --sd-muted-rgb: 82 96 91;
 
-  --sd-forest: #173F35;
-  --sd-forest-light: #22594B;
-  --sd-forest-dark: #0F2B24;
   --sd-ivory: #F4F0E6;
   --sd-ivory-soft: #FAF8F3;
   --sd-surface: #FFFFFF;
@@ -34,6 +28,14 @@
   --sd-ink: #131D1A;
   --sd-muted: #55635E;
 
+  /* Default Brand Theme: Forest Green (Light) */
+  --sd-forest-rgb: 23 63 53;
+  --sd-forest-light-rgb: 34 89 75;
+  --sd-forest-dark-rgb: 15 43 36;
+  --sd-forest: #173F35;
+  --sd-forest-light: #22594B;
+  --sd-forest-dark: #0F2B24;
+
   --sd-btn-primary-bg: #173F35;
   --sd-btn-primary-hover: #22594B;
   --sd-btn-primary-fg: #F4F0E6;
@@ -42,7 +44,7 @@
   --sd-brand-panel-dark: #0F2B24;
   --sd-brand-panel-border: #286454;
   --sd-brand-panel-fg: #F4F0E6;
-  --sd-brand-panel-muted: #C6D5CF;
+  --sd-brand-panel-muted: #C8D8D2;
 
   --sd-badge-ok-bg: #EDF5F1;
   --sd-badge-ok-fg: #173F35;
@@ -57,132 +59,187 @@
   --sd-grid-line: rgba(23, 63, 53, 0.036);
   --sd-card-shadow: 3px 3px 0px rgba(23, 63, 53, 0.07);
   --sd-card-hover-shadow: 5px 5px 0px rgba(23, 63, 53, 0.14);
-  --sd-header-bg: rgba(255, 255, 255, 0.9);
+  --sd-header-bg: rgba(255, 255, 255, 0.92);
 
   accent-color: #173F35;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) {
-    --sd-forest-rgb: 74 194 158;
-    --sd-forest-light-rgb: 36 69 59;
-    --sd-forest-dark-rgb: 12 24 21;
-    --sd-ivory-rgb: 12 19 17;
-    --sd-ivory-soft-rgb: 18 29 26;
-    --sd-surface-rgb: 23 36 32;
-    --sd-bronze-rgb: 212 168 119;
-    --sd-bronze-light-rgb: 227 186 141;
-    --sd-bronze-soft-rgb: 44 36 27;
-    --sd-border-rgb: 42 62 56;
-    --sd-ink-rgb: 236 242 239;
-    --sd-muted-rgb: 154 176 168;
+/* Light Mode — Navy Blue Brand Theme */
+:root[data-brand-theme="navy"] {
+  --sd-forest-rgb: 19 41 75;
+  --sd-forest-light-rgb: 30 63 115;
+  --sd-forest-dark-rgb: 11 26 51;
+  --sd-forest: #13294B;
+  --sd-forest-light: #1E3F73;
+  --sd-forest-dark: #0B1A33;
 
-    --sd-forest: #4AC29E;
-    --sd-forest-light: #24453B;
-    --sd-forest-dark: #0C1815;
-    --sd-ivory: #0C1311;
-    --sd-ivory-soft: #121D1A;
-    --sd-surface: #172420;
-    --sd-surface-alt: #1C2C27;
-    --sd-sage-line: #2A3E38;
-    --sd-bronze: #D4A877;
-    --sd-bronze-light: #E3BA8D;
-    --sd-bronze-soft: #2C241B;
-    --sd-border: #2A3E38;
-    --sd-ink: #ECF2EF;
-    --sd-muted: #9AB0A8;
+  --sd-btn-primary-bg: #13294B;
+  --sd-btn-primary-hover: #1E3F73;
+  --sd-btn-primary-fg: #F2F5FA;
 
-    --sd-btn-primary-bg: #36B38D;
-    --sd-btn-primary-hover: #47C7A0;
-    --sd-btn-primary-fg: #081511;
+  --sd-brand-panel-bg: #13294B;
+  --sd-brand-panel-dark: #0B1A33;
+  --sd-brand-panel-border: #294E88;
+  --sd-brand-panel-fg: #F2F5FA;
+  --sd-brand-panel-muted: #C5D2E8;
 
-    --sd-brand-panel-bg: #112A24;
-    --sd-brand-panel-dark: #0B1B17;
-    --sd-brand-panel-border: #245247;
-    --sd-brand-panel-fg: #ECF2EF;
-    --sd-brand-panel-muted: #A9C2B9;
+  --sd-badge-ok-bg: #EDF2FA;
+  --sd-badge-ok-fg: #13294B;
+  --sd-badge-ok-border: #13294B;
 
-    --sd-badge-ok-bg: #133128;
-    --sd-badge-ok-fg: #6CE0BC;
-    --sd-badge-ok-border: #36B38D;
-    --sd-badge-warn-bg: #2E2316;
-    --sd-badge-warn-fg: #F0C086;
-    --sd-badge-warn-border: #C4935B;
-    --sd-badge-bad-bg: #351819;
-    --sd-badge-bad-fg: #F59A9B;
-    --sd-badge-bad-border: #C45354;
-
-    --sd-grid-line: rgba(74, 194, 158, 0.045);
-    --sd-card-shadow: 3px 3px 0px rgba(0, 0, 0, 0.35);
-    --sd-card-hover-shadow: 5px 5px 0px rgba(74, 194, 158, 0.14);
-    --sd-header-bg: rgba(15, 25, 22, 0.9);
-
-    accent-color: #4AC29E;
-  }
+  --sd-grid-line: rgba(19, 41, 75, 0.038);
+  --sd-card-shadow: 3px 3px 0px rgba(19, 41, 75, 0.08);
+  --sd-card-hover-shadow: 5px 5px 0px rgba(19, 41, 75, 0.15);
+  accent-color: #13294B;
 }
 
-:root[data-theme="dark"],
-:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+/* Light Mode — Maroon Brand Theme */
+:root[data-brand-theme="maroon"] {
+  --sd-forest-rgb: 94 23 36;
+  --sd-forest-light-rgb: 125 33 50;
+  --sd-forest-dark-rgb: 66 14 24;
+  --sd-forest: #5E1724;
+  --sd-forest-light: #7D2132;
+  --sd-forest-dark: #420E18;
+
+  --sd-btn-primary-bg: #5E1724;
+  --sd-btn-primary-hover: #7D2132;
+  --sd-btn-primary-fg: #FBF4F5;
+
+  --sd-brand-panel-bg: #5E1724;
+  --sd-brand-panel-dark: #420E18;
+  --sd-brand-panel-border: #8F283B;
+  --sd-brand-panel-fg: #FBF4F5;
+  --sd-brand-panel-muted: #E5C9CE;
+
+  --sd-badge-ok-bg: #FAF0F2;
+  --sd-badge-ok-fg: #5E1724;
+  --sd-badge-ok-border: #5E1724;
+
+  --sd-grid-line: rgba(94, 23, 36, 0.036);
+  --sd-card-shadow: 3px 3px 0px rgba(94, 23, 36, 0.08);
+  --sd-card-hover-shadow: 5px 5px 0px rgba(94, 23, 36, 0.15);
+  accent-color: #5E1724;
+}
+
+/* ==========================================================================
+   ENHANCED DARK MODE SURFACES & THEME ADAPTATIONS
+   ========================================================================== */
+:root[data-theme="dark"] {
   color-scheme: dark;
-  --sd-forest-rgb: 74 194 158;
-  --sd-forest-light-rgb: 36 69 59;
-  --sd-forest-dark-rgb: 12 24 21;
-  --sd-ivory-rgb: 12 19 17;
-  --sd-ivory-soft-rgb: 18 29 26;
-  --sd-surface-rgb: 23 36 32;
-  --sd-bronze-rgb: 212 168 119;
-  --sd-bronze-light-rgb: 227 186 141;
-  --sd-bronze-soft-rgb: 44 36 27;
-  --sd-border-rgb: 42 62 56;
-  --sd-ink-rgb: 236 242 239;
-  --sd-muted-rgb: 154 176 168;
 
-  --sd-forest: #4AC29E;
-  --sd-forest-light: #24453B;
-  --sd-forest-dark: #0C1815;
-  --sd-ivory: #0C1311;
-  --sd-ivory-soft: #121D1A;
-  --sd-surface: #172420;
-  --sd-surface-alt: #1C2C27;
-  --sd-sage-line: #2A3E38;
-  --sd-bronze: #D4A877;
-  --sd-bronze-light: #E3BA8D;
-  --sd-bronze-soft: #2C241B;
-  --sd-border: #2A3E38;
-  --sd-ink: #ECF2EF;
-  --sd-muted: #9AB0A8;
+  --sd-ivory-rgb: 10 15 20;
+  --sd-ivory-soft-rgb: 16 23 30;
+  --sd-surface-rgb: 21 30 38;
+  --sd-bronze-rgb: 217 172 120;
+  --sd-bronze-light-rgb: 232 191 142;
+  --sd-bronze-soft-rgb: 44 35 26;
+  --sd-border-rgb: 38 51 64;
+  --sd-ink-rgb: 238 242 246;
+  --sd-muted-rgb: 154 168 184;
 
-  --sd-btn-primary-bg: #36B38D;
-  --sd-btn-primary-hover: #47C7A0;
-  --sd-btn-primary-fg: #081511;
+  --sd-ivory: #0A0F14;
+  --sd-ivory-soft: #10171E;
+  --sd-surface: #151E26;
+  --sd-surface-alt: #1A2530;
+  --sd-sage-line: #263340;
+  --sd-bronze: #D9AC78;
+  --sd-bronze-light: #E8BF8E;
+  --sd-bronze-soft: #2C231A;
+  --sd-border: #263340;
+  --sd-ink: #EEF2F6;
+  --sd-muted: #9AA8B8;
 
-  --sd-brand-panel-bg: #112A24;
-  --sd-brand-panel-dark: #0B1B17;
-  --sd-brand-panel-border: #245247;
-  --sd-brand-panel-fg: #ECF2EF;
-  --sd-brand-panel-muted: #A9C2B9;
+  /* Default Brand Theme in Dark Mode: Forest Emerald */
+  --sd-forest-rgb: 66 201 162;
+  --sd-forest-light-rgb: 33 74 62;
+  --sd-forest-dark-rgb: 13 31 26;
+  --sd-forest: #42C9A2;
+  --sd-forest-light: #214A3E;
+  --sd-forest-dark: #0D1F1A;
 
-  --sd-badge-ok-bg: #133128;
-  --sd-badge-ok-fg: #6CE0BC;
-  --sd-badge-ok-border: #36B38D;
-  --sd-badge-warn-bg: #2E2316;
-  --sd-badge-warn-fg: #F0C086;
-  --sd-badge-warn-border: #C4935B;
-  --sd-badge-bad-bg: #351819;
-  --sd-badge-bad-fg: #F59A9B;
-  --sd-badge-bad-border: #C45354;
+  --sd-btn-primary-bg: #34B891;
+  --sd-btn-primary-hover: #46CC9F;
+  --sd-btn-primary-fg: #071611;
 
-  --sd-grid-line: rgba(74, 194, 158, 0.045);
-  --sd-card-shadow: 3px 3px 0px rgba(0, 0, 0, 0.35);
-  --sd-card-hover-shadow: 5px 5px 0px rgba(74, 194, 158, 0.14);
-  --sd-header-bg: rgba(15, 25, 22, 0.9);
+  --sd-brand-panel-bg: #112B24;
+  --sd-brand-panel-dark: #0B1D18;
+  --sd-brand-panel-border: #25594B;
+  --sd-brand-panel-fg: #EDF5F2;
+  --sd-brand-panel-muted: #A4C7BC;
 
-  accent-color: #4AC29E;
+  --sd-badge-ok-bg: #123027;
+  --sd-badge-ok-fg: #6CE3C0;
+  --sd-badge-ok-border: #34B891;
+  --sd-badge-warn-bg: #2E2315;
+  --sd-badge-warn-fg: #F2C38B;
+  --sd-badge-warn-border: #C7965E;
+  --sd-badge-bad-bg: #361719;
+  --sd-badge-bad-fg: #F79C9D;
+  --sd-badge-bad-border: #C95557;
+
+  --sd-grid-line: rgba(66, 201, 162, 0.045);
+  --sd-card-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), 3px 3px 0px rgba(0, 0, 0, 0.35);
+  --sd-card-hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 4px 4px 0px rgba(66, 201, 162, 0.16);
+  --sd-header-bg: rgba(16, 23, 30, 0.88);
+
+  accent-color: #42C9A2;
 }
 
-:root[data-theme="light"],
-:root:has(> head > meta[name="color-scheme"][content="light"]) {
-  color-scheme: light;
+/* Dark Mode — Navy Blue Brand Theme */
+:root[data-theme="dark"][data-brand-theme="navy"] {
+  --sd-forest-rgb: 107 166 255;
+  --sd-forest-light-rgb: 31 59 102;
+  --sd-forest-dark-rgb: 13 24 44;
+  --sd-forest: #6BA6FF;
+  --sd-forest-light: #1F3B66;
+  --sd-forest-dark: #0D182C;
+
+  --sd-btn-primary-bg: #5696FA;
+  --sd-btn-primary-hover: #70A8FF;
+  --sd-btn-primary-fg: #071124;
+
+  --sd-brand-panel-bg: #11223E;
+  --sd-brand-panel-dark: #0A1529;
+  --sd-brand-panel-border: #2A4D82;
+  --sd-brand-panel-fg: #EEF4FF;
+  --sd-brand-panel-muted: #A9C2EA;
+
+  --sd-badge-ok-bg: #142645;
+  --sd-badge-ok-fg: #8AB9FF;
+  --sd-badge-ok-border: #4D8CEB;
+
+  --sd-grid-line: rgba(107, 166, 255, 0.05);
+  --sd-card-hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 4px 4px 0px rgba(107, 166, 255, 0.18);
+  accent-color: #6BA6FF;
+}
+
+/* Dark Mode — Maroon Brand Theme */
+:root[data-theme="dark"][data-brand-theme="maroon"] {
+  --sd-forest-rgb: 242 125 142;
+  --sd-forest-light-rgb: 99 30 43;
+  --sd-forest-dark-rgb: 43 12 18;
+  --sd-forest: #F27D8E;
+  --sd-forest-light: #631E2B;
+  --sd-forest-dark: #2B0C12;
+
+  --sd-btn-primary-bg: #E06578;
+  --sd-btn-primary-hover: #EE7D8E;
+  --sd-btn-primary-fg: #1F060A;
+
+  --sd-brand-panel-bg: #3D111A;
+  --sd-brand-panel-dark: #290A10;
+  --sd-brand-panel-border: #782435;
+  --sd-brand-panel-fg: #FDF2F4;
+  --sd-brand-panel-muted: #E3B4BC;
+
+  --sd-badge-ok-bg: #38141C;
+  --sd-badge-ok-fg: #F799A7;
+  --sd-badge-ok-border: #D65C6E;
+
+  --sd-grid-line: rgba(242, 125, 142, 0.05);
+  --sd-card-hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 4px 4px 0px rgba(242, 125, 142, 0.18);
+  accent-color: #F27D8E;
 }
 
 @layer base {
@@ -234,21 +291,21 @@ dialog:modal {
   padding: 0;
   background: var(--sd-surface);
   color: var(--sd-ink);
-  box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.28);
+  box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.34);
   max-width: min(94vw, 620px);
   width: 100%;
   transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 dialog::backdrop {
-  background: rgba(8, 16, 14, 0.7);
-  backdrop-filter: blur(4px);
+  background: rgba(6, 10, 14, 0.72);
+  backdrop-filter: blur(5px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
 /* ==========================================================================
-   ARCHITECTURAL CARDS & INTERACTIVE BUTTONS (Light + Dark Adaptive)
+   ARCHITECTURAL CARDS & INTERACTIVE BUTTONS (Theme + Light/Dark Adaptive)
    ========================================================================== */
 .table-wrapper {
   overflow-x: auto;
@@ -375,7 +432,7 @@ dialog::backdrop {
 .sd-btn-primary:hover:not(:disabled) {
   background-color: var(--sd-btn-primary-hover);
   border-color: var(--sd-btn-primary-hover);
-  box-shadow: 3px 3px 0px rgba(23, 63, 53, 0.25);
+  box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.25);
   transform: translate(-1px, -1px);
 }
 
@@ -405,7 +462,7 @@ dialog::backdrop {
 
 .sd-btn-secondary:hover:not(:disabled) {
   background-color: var(--sd-ivory-soft);
-  box-shadow: 3px 3px 0px rgba(23, 63, 53, 0.14);
+  box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.16);
   transform: translate(-1px, -1px);
 }
 
@@ -444,9 +501,12 @@ dialog::backdrop {
   background-size: 36px 36px;
 }
 
-/* Official A4 Print/PDF Sheet: locked light scheme regardless of page dark mode */
+/* Official A4 Print/PDF Sheet: locked light scheme, tracks selected brand theme */
 .print-sheet {
   color-scheme: only light;
+  --pdf-accent: #173F35;
+  --pdf-accent-dark: #0F2B24;
+  --pdf-accent-tint: #EDF5F1;
   --sd-forest-rgb: 23 63 53;
   --sd-forest-light-rgb: 34 89 75;
   --sd-forest-dark-rgb: 15 43 36;
@@ -470,7 +530,31 @@ dialog::backdrop {
   --sd-muted: #4A5853;
   background-color: #FFFFFF;
   color: #131D1A;
-  accent-color: #173F35;
+  accent-color: var(--pdf-accent);
+}
+
+:root[data-brand-theme="navy"] .print-sheet {
+  --pdf-accent: #13294B;
+  --pdf-accent-dark: #0B1A33;
+  --pdf-accent-tint: #EDF2FA;
+  --sd-forest-rgb: 19 41 75;
+  --sd-forest-light-rgb: 30 63 115;
+  --sd-forest-dark-rgb: 11 26 51;
+  --sd-forest: #13294B;
+  --sd-forest-light: #1E3F73;
+  --sd-forest-dark: #0B1A33;
+}
+
+:root[data-brand-theme="maroon"] .print-sheet {
+  --pdf-accent: #5E1724;
+  --pdf-accent-dark: #420E18;
+  --pdf-accent-tint: #FAF0F2;
+  --sd-forest-rgb: 94 23 36;
+  --sd-forest-light-rgb: 125 33 50;
+  --sd-forest-dark-rgb: 66 14 24;
+  --sd-forest: #5E1724;
+  --sd-forest-light: #7D2132;
+  --sd-forest-dark: #420E18;
 }
 
 /* ==========================================================================

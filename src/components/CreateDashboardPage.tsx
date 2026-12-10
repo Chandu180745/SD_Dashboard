@@ -593,7 +593,7 @@ export function CreateDashboardPage({
       ) : (
         <>
           {/* Sticky Live Financial Telemetry Ribbon (stays visible while scrolling sections) */}
-          <div className="sticky top-[62px] z-10 grid border border-sd-forest bg-sd-surface shadow-[0_6px_18px_rgba(0,0,0,0.12)] sm:grid-cols-2 lg:top-[64px] lg:grid-cols-4 lg:divide-x lg:divide-sd-border">
+          <div className="sticky top-[52px] z-10 grid border border-sd-forest bg-sd-surface shadow-[0_6px_18px_rgba(0,0,0,0.12)] sm:grid-cols-2 lg:top-[44px] lg:grid-cols-4 lg:divide-x lg:divide-sd-border">
             <div className="border-b border-sd-border p-4 lg:border-b-0">
               <div className="text-[11px] font-bold uppercase tracking-wider text-sd-muted">
                 Rent Collected

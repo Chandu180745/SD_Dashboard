@@ -29,6 +29,12 @@ export function buildReportHtml(snapshot) {
     customer.customer_code || '001'
   ).replace(/[^A-Z0-9]/gi, '')}`;
   const advisorName = snapshot.advisor_name || 'SD Consulting Advisory Desk';
+  const brandPalettes = {
+    green: { accent: '#173F35', dark: '#0F2B24', tint: '#EDF5F1' },
+    navy: { accent: '#13294B', dark: '#0B1A33', tint: '#EDF2FA' },
+    maroon: { accent: '#5E1724', dark: '#420E18', tint: '#FAF0F2' },
+  };
+  const brand = brandPalettes[snapshot.brand_theme] || brandPalettes.green;
 
   const actionsHtml =
     openActions.length > 0
@@ -168,8 +174,8 @@ export function buildReportHtml(snapshot) {
 <title>${esc(customer.name)} · ${esc(statement.period_label)} · SD Consulting</title>
 <style>
   :root {
-    --forest: #173F35;
-    --forest-dark: #102D26;
+    --forest: ${brand.accent};
+    --forest-dark: ${brand.dark};
     --ivory: #F4F0E6;
     --ivory-soft: #FAF8F3;
     --bronze: #A77B4F;
@@ -177,7 +183,8 @@ export function buildReportHtml(snapshot) {
     --border: #D5CCB9;
     --ink: #141E1B;
     --muted: #5A6762;
-    --ok: #173F35;
+    --ok: ${brand.accent};
+    --ok-bg: ${brand.tint};
     --warn: #8B5E2B;
     --bad: #8E2A2B;
   }
@@ -476,7 +483,7 @@ export function buildReportHtml(snapshot) {
     border: 1px solid currentColor;
     white-space: nowrap;
   }
-  .paid { color: var(--ok); background: #EDF5F1; }
+  .paid { color: var(--ok); background: var(--ok-bg); }
   .part { color: var(--warn); background: #FBF4EA; }
   .due { color: var(--bad); background: #FDF0F0; }
   table {
@@ -525,7 +532,7 @@ export function buildReportHtml(snapshot) {
     padding: 2px 7px;
     border: 1px solid currentColor;
   }
-  .exp-paid { background: #EDF5F1; color: var(--forest); border-color: var(--forest); }
+  .exp-paid { background: var(--ok-bg); color: var(--forest); border-color: var(--forest); }
   .exp-pend { background: var(--bronze-soft); color: #7C552C; border-color: var(--bronze); }
   .reconcile-strip {
     margin-top: 12px;
@@ -688,7 +695,7 @@ export function buildReportHtml(snapshot) {
 
   <div class="official-footer">
     <div>
-      <strong style="color:#173F35;text-transform:uppercase;letter-spacing:0.06em;">SD Consulting · Private &amp; Confidential</strong><br/>
+      <strong style="color:${brand.accent};text-transform:uppercase;letter-spacing:0.06em;">SD Consulting · Private &amp; Confidential</strong><br/>
       Prepared exclusively for ${esc(customer.name)} (${esc(customer.customer_code)}) for ${esc(statement.period_label)}.
     </div>
     <div class="signoff">

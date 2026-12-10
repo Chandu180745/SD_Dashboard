@@ -15,8 +15,8 @@ const ADVISOR_STORAGE_KEY = 'sd_consulting_advisor_name';
 
 function SheetSectionHeading({ title }: { title: string }) {
   return (
-    <h2 className="mb-3 flex items-center gap-2 border-b border-[#EFEAE0] pb-2 font-display text-base font-bold uppercase tracking-wide text-[#173F35]">
-      <span className="inline-block h-2 w-2 bg-[#173F35]" aria-hidden="true" />
+    <h2 className="mb-3 flex items-center gap-2 border-b border-[#EFEAE0] pb-2 font-display text-base font-bold uppercase tracking-wide text-[var(--pdf-accent)]">
+      <span className="inline-block h-2 w-2 bg-[var(--pdf-accent)]" aria-hidden="true" />
       {title}
     </h2>
   );
@@ -124,9 +124,11 @@ export function DashboardPreviewPage({
       snapshot.statement.report_month,
       snapshot.statement.report_year
     );
-    const enrichedSnapshot = {
+    const enrichedSnapshot: ReportSnapshot = {
       ...snapshot,
       advisor_name: sanitizeText(advisorName, 120) || 'SD Consulting Advisory Desk',
+      brand_theme:
+        (document.documentElement.dataset.brandTheme as ReportSnapshot['brand_theme']) || 'green',
     };
     setExporting(true);
     try {
@@ -332,14 +334,14 @@ export function DashboardPreviewPage({
       ) : (
         <article
           ref={sheetRef}
-          className="print-sheet mx-auto max-w-[1040px] border border-[#C9C0AE] border-t-4 border-t-[#173F35] bg-white p-6 shadow-[6px_6px_0px_rgba(23,63,53,0.1)] sm:p-8"
+          className="print-sheet mx-auto max-w-[1040px] border border-[#C9C0AE] border-t-4 border-t-[var(--pdf-accent)] bg-white p-6 shadow-[6px_6px_0px_rgba(23,63,53,0.1)] sm:p-8"
         >
           {/* Header Block: Official Letterhead + Owner Summary */}
           <div data-pdf-block="header">
-            <div className="print-break-inside-avoid mb-4 border-b-[3px] border-[#A77B4F] bg-[#173F35] px-6 py-5 text-[#F4F0E6]">
+            <div className="print-break-inside-avoid mb-4 border-b-[3px] border-[#A77B4F] bg-[var(--pdf-accent)] px-6 py-5 text-[#F4F0E6]">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center border border-[#A77B4F] bg-[#0F2B24] font-display text-lg font-bold tracking-widest text-[#F4F0E6]">
+                  <div className="flex h-12 w-12 items-center justify-center border border-[#A77B4F] bg-[var(--pdf-accent-dark)] font-display text-lg font-bold tracking-widest text-[#F4F0E6]">
                     SD
                   </div>
                   <div>
@@ -353,7 +355,7 @@ export function DashboardPreviewPage({
                   </div>
                 </div>
                 <div className="text-right text-xs text-[#F4F0E6]">
-                  <span className="mb-1 inline-block border border-[#A77B4F] bg-[#0F2B24] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F4F0E6]">
+                  <span className="mb-1 inline-block border border-[#A77B4F] bg-[var(--pdf-accent-dark)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F4F0E6]">
                     Official Monthly Owner Statement
                   </span>
                   <div>
@@ -368,9 +370,9 @@ export function DashboardPreviewPage({
             </div>
 
             {/* 1. Owner Dashboard Header */}
-            <header className="print-break-inside-avoid mb-5 flex flex-wrap items-center justify-between gap-4 border border-[#D5CCB9] border-l-4 border-l-[#173F35] bg-[#FAF8F3] px-5 py-4">
+            <header className="print-break-inside-avoid mb-5 flex flex-wrap items-center justify-between gap-4 border border-[#D5CCB9] border-l-4 border-l-[var(--pdf-accent)] bg-[#FAF8F3] px-5 py-4">
               <div>
-                <h1 className="font-display text-3xl font-bold tracking-tight text-[#173F35]">
+                <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--pdf-accent)]">
                   Hello, {(snapshot.customer.name || 'Owner').trim().split(/\s+/)[0]}
                 </h1>
                 <p className="mt-1 text-sm font-medium text-[#4A5853]">
@@ -379,7 +381,7 @@ export function DashboardPreviewPage({
                 </p>
               </div>
               <div className="text-right text-xs leading-relaxed text-[#4A5853]">
-                <div className="text-sm font-bold text-[#173F35]">{snapshot.customer.name}</div>
+                <div className="text-sm font-bold text-[var(--pdf-accent)]">{snapshot.customer.name}</div>
                 {snapshot.customer.address && <div>{snapshot.customer.address}</div>}
                 {(snapshot.customer.email || snapshot.customer.phone) && (
                   <div>
@@ -394,7 +396,7 @@ export function DashboardPreviewPage({
           {/* 2. Four Sharp Financial Summary Cards */}
           <div
             data-pdf-block="kpis"
-            className="print-break-inside-avoid mb-5 grid grid-cols-1 divide-y divide-[#D5CCB9] border border-[#D5CCB9] border-t-[3px] border-t-[#173F35] bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+            className="print-break-inside-avoid mb-5 grid grid-cols-1 divide-y divide-[#D5CCB9] border border-[#D5CCB9] border-t-[3px] border-t-[var(--pdf-accent)] bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
           >
             <div className="p-5">
               <small className="block text-[11px] font-bold uppercase tracking-wider text-[#4A5853]">
@@ -435,7 +437,7 @@ export function DashboardPreviewPage({
               <span className="mt-1 block text-xs text-[#4A5853]">Configured monthly fee</span>
             </div>
 
-            <div className="bg-[#173F35] p-5 text-[#F4F0E6]">
+            <div className="bg-[var(--pdf-accent)] p-5 text-[#F4F0E6]">
               <small className="block text-[11px] font-bold uppercase tracking-wider text-[#DCE6E1]">
                 Payout to you
               </small>
@@ -474,7 +476,7 @@ export function DashboardPreviewPage({
                             type="button"
                             disabled={Boolean(frozenSnapshot)}
                             onClick={() => handleToggleActionInPreview(a.id, a.status)}
-                            className="shrink-0 border border-[#173F35] bg-[#FAF8F3] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#173F35] transition-colors hover:bg-[#173F35] hover:text-[#F4F0E6] disabled:cursor-default disabled:hover:bg-[#FAF8F3] disabled:hover:text-[#173F35]"
+                            className="shrink-0 border border-[var(--pdf-accent)] bg-[#FAF8F3] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--pdf-accent)] transition-colors hover:bg-[var(--pdf-accent)] hover:text-[#F4F0E6] disabled:cursor-default disabled:hover:bg-[#FAF8F3] disabled:hover:text-[var(--pdf-accent)]"
                           >
                             {a.button_label || 'Action'}
                           </button>
@@ -496,14 +498,14 @@ export function DashboardPreviewPage({
                           className="flex items-center justify-between gap-2 py-1 text-xs text-[#4A5853]"
                         >
                           <span className="flex items-center gap-1.5">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-[#173F35]" aria-hidden="true" />
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--pdf-accent)]" aria-hidden="true" />
                             {a.description}
                           </span>
                           {!frozenSnapshot && (
                             <button
                               type="button"
                               onClick={() => handleToggleActionInPreview(a.id, a.status)}
-                              className="text-[11px] font-semibold underline hover:text-[#173F35]"
+                              className="text-[11px] font-semibold underline hover:text-[var(--pdf-accent)]"
                             >
                               Undo
                             </button>
@@ -524,7 +526,7 @@ export function DashboardPreviewPage({
                       <div key={m.id} className="py-2.5">
                         <p className="text-sm font-medium text-[#131D1A]">{m.issue_description}</p>
                         <p className="mt-0.5 text-xs text-[#4A5853]">
-                          {m.property_name} · <strong className="text-[#173F35]">{m.current_status}</strong>
+                          {m.property_name} · <strong className="text-[var(--pdf-accent)]">{m.current_status}</strong>
                           {m.estimated_cost != null && m.estimated_cost > 0
                             ? ` · Est: ${formatINR(m.estimated_cost)}`
                             : ''}
@@ -553,7 +555,7 @@ export function DashboardPreviewPage({
                   {snapshot.properties.map((p, idx) => {
                     const cls =
                       p.payment_status === 'Paid'
-                        ? 'border-[#173F35] bg-[#EDF5F1] text-[#173F35]'
+                        ? 'border-[var(--pdf-accent)] bg-[var(--pdf-accent-tint)] text-[var(--pdf-accent)]'
                         : p.payment_status === 'Partially Paid'
                           ? 'border-[#8B5E2B] bg-[#FBF4EA] text-[#7A4F1D]'
                           : 'border-[#8E2A2B] bg-[#FDF0F0] text-[#8E2A2B]';
@@ -591,7 +593,7 @@ export function DashboardPreviewPage({
                           aria-label={`${p.collection_pct}% collected`}
                         >
                           <div
-                            className="h-full bg-[#173F35] transition-all duration-500"
+                            className="h-full bg-[var(--pdf-accent)] transition-all duration-500"
                             style={{ width: `${Math.min(100, Math.max(0, p.collection_pct))}%` }}
                           />
                         </div>
@@ -625,7 +627,7 @@ export function DashboardPreviewPage({
               <div className="table-wrapper" tabIndex={0} role="region" aria-label="Expenses this month">
                 <table className="w-full min-w-[480px] border-collapse text-sm">
                   <thead>
-                    <tr className="border-b-2 border-[#173F35] bg-[#FAF8F3] text-left text-[11px] font-bold uppercase tracking-wider text-[#173F35]">
+                    <tr className="border-b-2 border-[var(--pdf-accent)] bg-[#FAF8F3] text-left text-[11px] font-bold uppercase tracking-wider text-[var(--pdf-accent)]">
                       <th className="px-3 py-2.5">Property</th>
                       <th className="px-3 py-2.5">Description</th>
                       <th className="px-3 py-2.5">Status</th>
@@ -658,7 +660,7 @@ export function DashboardPreviewPage({
                             <span
                               className={`sd-stamp ${
                                 e.payment_status === 'Paid'
-                                  ? 'border-[#173F35] bg-[#EDF5F1] text-[#173F35]'
+                                  ? 'border-[var(--pdf-accent)] bg-[var(--pdf-accent-tint)] text-[var(--pdf-accent)]'
                                   : 'border-[#8B5E2B] bg-[#FBF4EA] text-[#7A4F1D]'
                               }`}
                             >
@@ -675,7 +677,7 @@ export function DashboardPreviewPage({
                   <tfoot>
                     <tr
                       data-pdf-block="exp-total"
-                      className="border-t-2 border-[#173F35] bg-[#FAF8F3] font-bold text-[#173F35]"
+                      className="border-t-2 border-[var(--pdf-accent)] bg-[#FAF8F3] font-bold text-[var(--pdf-accent)]"
                     >
                       <td colSpan={3} className="px-3 py-2.5">
                         Total paid expenses
@@ -689,7 +691,7 @@ export function DashboardPreviewPage({
               </div>
               <div
                 data-pdf-block="exp-reconcile"
-                className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-[#D5CCB9] border-l-4 border-l-[#173F35] bg-[#FAF8F3] px-3.5 py-2.5 text-xs text-[#173F35]"
+                className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-[#D5CCB9] border-l-4 border-l-[var(--pdf-accent)] bg-[#FAF8F3] px-3.5 py-2.5 text-xs text-[var(--pdf-accent)]"
               >
                 <span>
                   <strong>Net Payout Reconciliation:</strong>{' '}
@@ -718,10 +720,10 @@ export function DashboardPreviewPage({
           {/* Official SD Consulting Footer & Signatory Seal */}
           <footer
             data-pdf-block="footer"
-            className="print-break-inside-avoid mt-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-[#173F35] pt-4 text-xs text-[#4A5853]"
+            className="print-break-inside-avoid mt-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-[var(--pdf-accent)] pt-4 text-xs text-[#4A5853]"
           >
             <div>
-              <strong className="uppercase tracking-wider text-[#173F35]">
+              <strong className="uppercase tracking-wider text-[var(--pdf-accent)]">
                 SD Consulting · Private &amp; Confidential
               </strong>
               <div className="mt-0.5">
@@ -729,12 +731,12 @@ export function DashboardPreviewPage({
                 {snapshot.statement.period_label}.
               </div>
             </div>
-            <div className="border border-[#173F35] bg-[#FAF8F3] px-4 py-2 text-right">
+            <div className="border border-[var(--pdf-accent)] bg-[#FAF8F3] px-4 py-2 text-right">
               <div className="flex items-center justify-end gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#4A5853]">
                 <span className="inline-block h-1.5 w-1.5 bg-[#A77B4F]" aria-hidden="true" />
                 Certified Portfolio Statement
               </div>
-              <strong className="mt-0.5 block text-[#173F35]">{advisorName}</strong>
+              <strong className="mt-0.5 block text-[var(--pdf-accent)]">{advisorName}</strong>
               <span className="text-[11px]">
                 Issued{' '}
                 {new Date(snapshot.generated_at).toLocaleDateString('en-IN', {

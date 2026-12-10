@@ -1,103 +1,105 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type ColorSchemePreference = 'system' | 'light' | 'dark';
 export type ResolvedColorScheme = 'light' | 'dark';
+export type BrandTheme = 'green' | 'navy' | 'maroon';
 
-const STORAGE_KEY = 'sd-color-scheme';
+const SCHEME_STORAGE_KEY = 'sd-color-scheme';
+const BRAND_STORAGE_KEY = 'sd-brand-theme';
 
-function getSystemScheme(): ResolvedColorScheme {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return 'light';
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
+export const BRAND_THEMES: ReadonlyArray<{
+  id: BrandTheme;
+  label: string;
+  swatch: string;
+  darkSwatch: string;
+}> = [
+  { id: 'green', label: 'Forest Green', swatch: '#173F35', darkSwatch: '#42C9A2' },
+  { id: 'navy', label: 'Navy Blue', swatch: '#13294B', darkSwatch: '#6BA6FF' },
+  { id: 'maroon', label: 'Maroon', swatch: '#5E1724', darkSwatch: '#F27D8E' },
+];
 
-function readStoredPreference(): ColorSchemePreference {
+function readStoredScheme(): ResolvedColorScheme {
   try {
-    const val = localStorage.getItem(STORAGE_KEY);
-    if (val === 'light' || val === 'dark') return val;
+    const val = localStorage.getItem(SCHEME_STORAGE_KEY);
+    if (val === 'dark') return 'dark';
   } catch {
-    // Ignore storage restriction errors
+    // Ignore storage errors
   }
-  return 'system';
+  return 'light';
 }
 
-function applySchemeToDocument(preference: ColorSchemePreference, system: ResolvedColorScheme): void {
+function readStoredBrandTheme(): BrandTheme {
+  try {
+    const val = localStorage.getItem(BRAND_STORAGE_KEY);
+    if (val === 'navy' || val === 'maroon' || val === 'green') return val;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'green';
+}
+
+function applyThemeToDocument(scheme: ResolvedColorScheme, brandTheme: BrandTheme): void {
   if (typeof document === 'undefined') return;
-  const resolved: ResolvedColorScheme = preference === 'system' ? system : preference;
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) {
-    meta.setAttribute('content', preference === 'system' ? 'light dark' : preference);
+    meta.setAttribute('content', scheme);
   }
-  document.documentElement.dataset.theme = resolved;
+  document.documentElement.dataset.theme = scheme;
+  document.documentElement.dataset.brandTheme = brandTheme;
 }
 
 /**
- * Dynamic color-scheme hook following system preference by default while
- * supporting manual light/dark overrides and cross-tab synchronization.
+ * Manages Light/Dark color mode (opening in Light mode by default)
+ * and website accent theme (Forest Green, Navy Blue, or Maroon),
+ * synced across tabs via storage events.
  */
 export function useColorScheme() {
-  const [preference, setPreference] = useState<ColorSchemePreference>(() => readStoredPreference());
-  const [systemScheme, setSystemScheme] = useState<ResolvedColorScheme>(() => getSystemScheme());
-
-  const resolvedScheme: ResolvedColorScheme =
-    preference === 'system' ? systemScheme : preference;
+  const [resolvedScheme, setResolvedScheme] = useState<ResolvedColorScheme>(() => readStoredScheme());
+  const [brandTheme, setBrandThemeState] = useState<BrandTheme>(() => readStoredBrandTheme());
 
   useEffect(() => {
-    applySchemeToDocument(preference, systemScheme);
-  }, [preference, systemScheme]);
+    applyThemeToDocument(resolvedScheme, brandTheme);
+  }, [resolvedScheme, brandTheme]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onMediaChange = (e: MediaQueryListEvent) => {
-      setSystemScheme(e.matches ? 'dark' : 'light');
-    };
-    mq.addEventListener('change', onMediaChange);
-
+    if (typeof window === 'undefined') return;
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) {
-        setPreference(readStoredPreference());
+      if (e.key === SCHEME_STORAGE_KEY) {
+        setResolvedScheme(readStoredScheme());
+      } else if (e.key === BRAND_STORAGE_KEY) {
+        setBrandThemeState(readStoredBrandTheme());
       }
     };
     window.addEventListener('storage', onStorage);
-
-    return () => {
-      mq.removeEventListener('change', onMediaChange);
-      window.removeEventListener('storage', onStorage);
-    };
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  const setScheme = useCallback(
-    (next: ColorSchemePreference) => {
-      try {
-        if (next === 'system') {
-          localStorage.removeItem(STORAGE_KEY);
-        } else {
-          localStorage.setItem(STORAGE_KEY, next);
-        }
-      } catch {
-        // Ignore storage errors
-      }
-      setPreference(next);
-    },
-    []
-  );
+  const setScheme = useCallback((next: ResolvedColorScheme) => {
+    try {
+      localStorage.setItem(SCHEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors
+    }
+    setResolvedScheme(next);
+  }, []);
 
   const toggleScheme = useCallback(() => {
-    const target: ResolvedColorScheme = resolvedScheme === 'dark' ? 'light' : 'dark';
-    const currentSys = getSystemScheme();
-    if (target === currentSys) {
-      setScheme('system');
-    } else {
-      setScheme(target);
-    }
+    setScheme(resolvedScheme === 'dark' ? 'light' : 'dark');
   }, [resolvedScheme, setScheme]);
 
+  const setBrandTheme = useCallback((next: BrandTheme) => {
+    try {
+      localStorage.setItem(BRAND_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors
+    }
+    setBrandThemeState(next);
+  }, []);
+
   return {
-    preference,
     resolvedScheme,
     setScheme,
     toggleScheme,
+    brandTheme,
+    setBrandTheme,
   };
 }

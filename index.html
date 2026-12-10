@@ -3,18 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <script>
       try {
         var s = localStorage.getItem('sd-color-scheme');
+        var scheme = s === 'dark' ? 'dark' : 'light';
+        var b = localStorage.getItem('sd-brand-theme');
+        var brand = b === 'navy' || b === 'maroon' ? b : 'green';
         var m = document.querySelector('meta[name="color-scheme"]');
-        if (s === 'dark' || s === 'light') {
-          if (m) m.setAttribute('content', s);
-          document.documentElement.dataset.theme = s;
-        } else {
-          var isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-        }
+        if (m) m.setAttribute('content', scheme);
+        document.documentElement.dataset.theme = scheme;
+        document.documentElement.dataset.brandTheme = brand;
       } catch (e) {}
     </script>
     <title>SD Consulting · Property Owner Dashboard Generator</title>

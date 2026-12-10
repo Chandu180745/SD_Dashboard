@@ -225,6 +225,8 @@ export interface ReportSnapshot {
   }>;
   financials: FinancialSummary;
   generated_at: string;
+  advisor_name?: string;
+  brand_theme?: 'green' | 'navy' | 'maroon';
 }
 
 export interface GeneratedReport {
