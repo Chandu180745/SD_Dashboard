@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildReportHtml } from '../../server/reportHtml.mjs';
 import { SAMPLE_SEED_DATA } from '../lib/demoSeed';
+import { computePageSliceRanges } from '../services/pdfClient';
 import { calculateFinancialSummary, computeRentLine } from '../utils/financials';
 import type { ReportSnapshot } from '../types/domain';
 
@@ -84,6 +85,9 @@ describe('SD Consulting Report HTML & PDF Snapshot Rendering', () => {
     expect(html).toContain('Expenses this month');
     expect(html).toContain('Additional Notes &amp; Advisory Remarks');
     expect(html).toContain('SD Consulting');
+    expect(html).toContain('Property Management/Advisory');
+    expect(html).toContain('Certified Statement');
+    expect(html).not.toContain('Certified Portfolio Statement');
 
     const navyHtml = buildReportHtml({ ...snapshot, brand_theme: 'navy' });
     expect(navyHtml).toContain('#13294B');
@@ -92,5 +96,24 @@ describe('SD Consulting Report HTML & PDF Snapshot Rendering', () => {
     const maroonHtml = buildReportHtml({ ...snapshot, brand_theme: 'maroon' });
     expect(maroonHtml).toContain('#5E1724');
     expect(maroonHtml).not.toContain('#173F35');
+  });
+
+  it('prevents trailing empty border slivers and avoids splitting straddling blocks across pages', () => {
+    const onePageWithPadding = computePageSliceRanges(2860, 2800, [
+      { top: 0, bottom: 500 },
+      { top: 520, bottom: 2770 },
+    ]);
+    expect(onePageWithPadding).toHaveLength(1);
+    expect(onePageWithPadding[0].startY).toBe(0);
+
+    const multiPageCleanBreak = computePageSliceRanges(3400, 2800, [
+      { top: 0, bottom: 1800 },
+      { top: 1820, bottom: 2680 },
+      { top: 2700, bottom: 3050 },
+      { top: 3080, bottom: 3340 },
+    ]);
+    expect(multiPageCleanBreak).toHaveLength(2);
+    expect(multiPageCleanBreak[0].endY).toBeLessThanOrEqual(2700);
+    expect(multiPageCleanBreak[1].startY).toBe(multiPageCleanBreak[0].endY);
   });
 });

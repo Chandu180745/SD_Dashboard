@@ -15,8 +15,7 @@ const ADVISOR_STORAGE_KEY = 'sd_consulting_advisor_name';
 
 function SheetSectionHeading({ title }: { title: string }) {
   return (
-    <h2 className="mb-3 flex items-center gap-2 border-b border-[#EFEAE0] pb-2 font-display text-base font-bold uppercase tracking-wide text-[var(--pdf-accent)]">
-      <span className="inline-block h-2 w-2 bg-[var(--pdf-accent)]" aria-hidden="true" />
+    <h2 className="mb-3 border-b border-[#EFEAE0] border-l-[4px] border-l-[var(--pdf-accent)] pb-1.5 pl-2.5 font-display text-sm font-bold uppercase tracking-wider leading-snug text-[var(--pdf-accent)]">
       {title}
     </h2>
   );
@@ -334,31 +333,33 @@ export function DashboardPreviewPage({
       ) : (
         <article
           ref={sheetRef}
-          className="print-sheet mx-auto max-w-[1040px] border border-[#C9C0AE] border-t-4 border-t-[var(--pdf-accent)] bg-white p-6 shadow-[6px_6px_0px_rgba(23,63,53,0.1)] sm:p-8"
+          className="print-sheet mx-auto max-w-[960px] border border-[#C9C0AE] border-t-4 border-t-[var(--pdf-accent)] bg-white p-5 shadow-[6px_6px_0px_rgba(23,63,53,0.1)] sm:p-6"
         >
           {/* Header Block: Official Letterhead + Owner Summary */}
           <div data-pdf-block="header">
-            <div className="print-break-inside-avoid mb-4 border-b-[3px] border-[#A77B4F] bg-[var(--pdf-accent)] px-6 py-5 text-[#F4F0E6]">
+            <div className="print-break-inside-avoid mb-3.5 border-b-[3px] border-[#A77B4F] bg-[var(--pdf-accent)] px-5 py-4 text-[#F4F0E6]">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center border border-[#A77B4F] bg-[var(--pdf-accent-dark)] font-display text-lg font-bold tracking-widest text-[#F4F0E6]">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#A77B4F] bg-[var(--pdf-accent-dark)] font-display text-lg font-bold tracking-widest leading-none text-[#F4F0E6]">
                     SD
                   </div>
                   <div>
-                    <div className="font-display text-lg font-bold uppercase tracking-[0.16em] text-white">
+                    <div className="font-display text-lg font-bold uppercase tracking-[0.16em] leading-tight text-white">
                       SD Consulting
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.1em] text-[#EAE3D5]">
-                      <span className="inline-block h-1.5 w-1.5 bg-[#C0966B]" aria-hidden="true" />
-                      Property Portfolio Advisory &amp; Asset Management
+                    <div className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] leading-snug text-[#EAE3D5]">
+                      Property Management/Advisory
                     </div>
                   </div>
                 </div>
-                <div className="text-right text-xs text-[#F4F0E6]">
-                  <span className="mb-1 inline-block border border-[#A77B4F] bg-[var(--pdf-accent-dark)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F4F0E6]">
+                <div className="text-right text-xs leading-snug text-[#F4F0E6]">
+                  <span
+                    data-pdf-badge=""
+                    className="mb-1 inline-block border border-[#A77B4F] bg-[var(--pdf-accent-dark)] px-2.5 pt-[5px] pb-[4px] text-[10px] font-bold uppercase tracking-[0.14em] leading-[1.15] text-[#F4F0E6]"
+                  >
                     Official Monthly Owner Statement
                   </span>
-                  <div>
+                  <div className="mt-0.5">
                     Ref: <strong className="text-white">{stmtRef}</strong> · Client:{' '}
                     <strong className="text-white">{snapshot.customer.customer_code}</strong>
                   </div>
@@ -370,7 +371,7 @@ export function DashboardPreviewPage({
             </div>
 
             {/* 1. Owner Dashboard Header */}
-            <header className="print-break-inside-avoid mb-5 flex flex-wrap items-center justify-between gap-4 border border-[#D5CCB9] border-l-4 border-l-[var(--pdf-accent)] bg-[#FAF8F3] px-5 py-4">
+            <header className="print-break-inside-avoid mb-4 flex flex-wrap items-center justify-between gap-4 border border-[#D5CCB9] border-l-4 border-l-[var(--pdf-accent)] bg-[#FAF8F3] px-5 py-3.5">
               <div>
                 <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--pdf-accent)]">
                   Hello, {(snapshot.customer.name || 'Owner').trim().split(/\s+/)[0]}
@@ -396,9 +397,9 @@ export function DashboardPreviewPage({
           {/* 2. Four Sharp Financial Summary Cards */}
           <div
             data-pdf-block="kpis"
-            className="print-break-inside-avoid mb-5 grid grid-cols-1 divide-y divide-[#D5CCB9] border border-[#D5CCB9] border-t-[3px] border-t-[var(--pdf-accent)] bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+            className="print-break-inside-avoid mb-4 grid grid-cols-1 divide-y divide-[#D5CCB9] border border-[#D5CCB9] border-t-[3px] border-t-[var(--pdf-accent)] bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
           >
-            <div className="p-5">
+            <div className="px-4 py-3.5">
               <small className="block text-[11px] font-bold uppercase tracking-wider text-[#4A5853]">
                 Rent collected
               </small>
@@ -411,7 +412,7 @@ export function DashboardPreviewPage({
               </span>
             </div>
 
-            <div className="p-5">
+            <div className="px-4 py-3.5">
               <small className="block text-[11px] font-bold uppercase tracking-wider text-[#4A5853]">
                 Expenses
               </small>
@@ -427,7 +428,7 @@ export function DashboardPreviewPage({
               </span>
             </div>
 
-            <div className="p-5">
+            <div className="px-4 py-3.5">
               <small className="block text-[11px] font-bold uppercase tracking-wider text-[#4A5853]">
                 Management fee
               </small>
@@ -437,7 +438,7 @@ export function DashboardPreviewPage({
               <span className="mt-1 block text-xs text-[#4A5853]">Configured monthly fee</span>
             </div>
 
-            <div className="bg-[var(--pdf-accent)] p-5 text-[#F4F0E6]">
+            <div className="bg-[var(--pdf-accent)] px-4 py-3.5 text-[#F4F0E6]">
               <small className="block text-[11px] font-bold uppercase tracking-wider text-[#DCE6E1]">
                 Payout to you
               </small>
@@ -456,7 +457,7 @@ export function DashboardPreviewPage({
               data-pdf-block="actions-maint"
               className="grid gap-4 md:grid-cols-2"
             >
-              <section className="print-break-inside-avoid sd-corner-brackets border border-[#D5CCB9] bg-white p-5">
+              <section className="print-break-inside-avoid border border-[#D5CCB9] bg-white p-4">
                 <SheetSectionHeading title="Needs your action" />
                 {snapshot.action_items.filter((a) => a.status === 'pending').length === 0 ? (
                   <p className="text-sm text-[#4A5853]">Nothing needs your action right now.</p>
@@ -465,7 +466,7 @@ export function DashboardPreviewPage({
                     {snapshot.action_items
                       .filter((a) => a.status === 'pending')
                       .map((a) => (
-                        <div key={a.id} className="flex items-center justify-between gap-3 py-2.5">
+                        <div key={a.id} className="flex items-center justify-between gap-3 py-2">
                           <div>
                             <p className="text-sm font-medium text-[#131D1A]">{a.description}</p>
                             {a.due_date && (
@@ -474,9 +475,10 @@ export function DashboardPreviewPage({
                           </div>
                           <button
                             type="button"
+                            data-pdf-action-btn=""
                             disabled={Boolean(frozenSnapshot)}
                             onClick={() => handleToggleActionInPreview(a.id, a.status)}
-                            className="shrink-0 border border-[var(--pdf-accent)] bg-[#FAF8F3] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--pdf-accent)] transition-colors hover:bg-[var(--pdf-accent)] hover:text-[#F4F0E6] disabled:cursor-default disabled:hover:bg-[#FAF8F3] disabled:hover:text-[var(--pdf-accent)]"
+                            className="inline-block shrink-0 border border-[var(--pdf-accent)] bg-[#FAF8F3] px-2.5 pt-[6px] pb-[5px] text-[11px] font-bold uppercase tracking-wider leading-[1.15] text-[var(--pdf-accent)] transition-colors hover:bg-[var(--pdf-accent)] hover:text-[#F4F0E6] disabled:cursor-default disabled:hover:bg-[#FAF8F3] disabled:hover:text-[var(--pdf-accent)]"
                           >
                             {a.button_label || 'Action'}
                           </button>
@@ -516,35 +518,48 @@ export function DashboardPreviewPage({
                 )}
               </section>
 
-              <section className="print-break-inside-avoid sd-corner-brackets border border-[#D5CCB9] bg-white p-5">
+              <section className="print-break-inside-avoid border border-[#D5CCB9] bg-white p-4">
                 <SheetSectionHeading title="Maintenance requests" />
                 {snapshot.maintenance_requests.length === 0 ? (
                   <p className="text-sm text-[#4A5853]">No open requests for this month.</p>
                 ) : (
                   <div className="divide-y divide-[#EFEAE0]">
-                    {snapshot.maintenance_requests.map((m) => (
-                      <div key={m.id} className="py-2.5">
-                        <p className="text-sm font-medium text-[#131D1A]">{m.issue_description}</p>
-                        <p className="mt-0.5 text-xs text-[#4A5853]">
-                          {m.property_name} · <strong className="text-[var(--pdf-accent)]">{m.current_status}</strong>
-                          {m.estimated_cost != null && m.estimated_cost > 0
-                            ? ` · Est: ${formatINR(m.estimated_cost)}`
-                            : ''}
-                          {m.actual_cost != null && m.actual_cost > 0
-                            ? ` · Actual: ${formatINR(m.actual_cost)}`
-                            : ''}
-                          {m.completion_date ? ` · ${m.completion_date}` : ''}
-                        </p>
-                        {m.notes && <p className="mt-0.5 text-xs text-[#4A5853]">{m.notes}</p>}
-                      </div>
-                    ))}
+                    {snapshot.maintenance_requests.map((m) => {
+                      const costBits: string[] = [];
+                      if (m.estimated_cost != null && m.estimated_cost > 0) {
+                        costBits.push(`Est: ${formatINR(m.estimated_cost)}`);
+                      }
+                      if (m.actual_cost != null && m.actual_cost > 0) {
+                        costBits.push(`Actual: ${formatINR(m.actual_cost)}`);
+                      }
+                      if (m.completion_date) {
+                        costBits.push(`Date: ${m.completion_date}`);
+                      }
+                      return (
+                        <div key={m.id} className="py-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-medium text-[#131D1A]">{m.issue_description}</p>
+                            <span className="shrink-0 text-[11px] font-bold text-[var(--pdf-accent)]">
+                              {m.current_status}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs leading-snug text-[#4A5853]">
+                            {m.property_name}
+                            {costBits.length > 0 ? ` · ${costBits.join(' · ')}` : ''}
+                          </p>
+                          {m.notes && (
+                            <p className="mt-0.5 text-xs leading-snug text-[#4A5853]">{m.notes}</p>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </section>
             </div>
 
             {/* 5. Rent by Property */}
-            <section className="border border-[#D5CCB9] bg-white p-5">
+            <section className="border border-[#D5CCB9] bg-white p-4">
               {snapshot.properties.length === 0 ? (
                 <div data-pdf-block="rent-empty">
                   <SheetSectionHeading title="Rent by property" />
@@ -620,12 +635,12 @@ export function DashboardPreviewPage({
             </section>
 
             {/* 6. Expenses This Month */}
-            <section className="border border-[#D5CCB9] bg-white p-5">
+            <section className="border border-[#D5CCB9] bg-white p-4">
               <div data-pdf-block="exp-header">
                 <SheetSectionHeading title="Expenses this month" />
               </div>
               <div className="table-wrapper" tabIndex={0} role="region" aria-label="Expenses this month">
-                <table className="w-full min-w-[480px] border-collapse text-sm">
+                <table className="w-full min-w-[440px] border-collapse text-sm">
                   <thead>
                     <tr className="border-b-2 border-[var(--pdf-accent)] bg-[#FAF8F3] text-left text-[11px] font-bold uppercase tracking-wider text-[var(--pdf-accent)]">
                       <th className="px-3 py-2.5">Property</th>
@@ -707,7 +722,7 @@ export function DashboardPreviewPage({
             {snapshot.statement.additional_notes?.trim() && (
               <section
                 data-pdf-block="notes"
-                className="print-break-inside-avoid border border-[#D5CCB9] bg-white p-5"
+                className="print-break-inside-avoid border border-[#D5CCB9] bg-white p-4"
               >
                 <SheetSectionHeading title="Additional Notes & Advisory Remarks" />
                 <p className="whitespace-pre-line text-sm leading-relaxed text-[#131D1A]">
@@ -720,7 +735,7 @@ export function DashboardPreviewPage({
           {/* Official SD Consulting Footer & Signatory Seal */}
           <footer
             data-pdf-block="footer"
-            className="print-break-inside-avoid mt-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-[var(--pdf-accent)] pt-4 text-xs text-[#4A5853]"
+            className="print-break-inside-avoid mt-5 flex flex-wrap items-end justify-between gap-4 border-t-2 border-[var(--pdf-accent)] pt-3.5 pb-1.5 text-xs text-[#4A5853]"
           >
             <div>
               <strong className="uppercase tracking-wider text-[var(--pdf-accent)]">
@@ -732,9 +747,8 @@ export function DashboardPreviewPage({
               </div>
             </div>
             <div className="border border-[var(--pdf-accent)] bg-[#FAF8F3] px-4 py-2 text-right">
-              <div className="flex items-center justify-end gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#4A5853]">
-                <span className="inline-block h-1.5 w-1.5 bg-[#A77B4F]" aria-hidden="true" />
-                Certified Portfolio Statement
+              <div className="text-[10px] font-bold uppercase tracking-[0.14em] leading-snug text-[#4A5853]">
+                Certified Statement
               </div>
               <strong className="mt-0.5 block text-[var(--pdf-accent)]">{advisorName}</strong>
               <span className="text-[11px]">

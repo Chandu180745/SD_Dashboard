@@ -477,16 +477,16 @@ dialog::backdrop {
 }
 
 .sd-stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
+  display: inline-block;
   border: 1px solid currentColor;
-  padding: 0.18rem 0.52rem;
+  padding: 0.25rem 0.55rem 0.2rem 0.55rem;
   font-size: 0.65rem;
   font-weight: 700;
+  line-height: 1.15;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
+  vertical-align: middle;
 }
 
 .tabular-nums {
@@ -674,6 +674,16 @@ dialog::backdrop {
     max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
+  }
+
+  .print-sheet .sd-corner-brackets::before,
+  .print-sheet .sd-corner-brackets::after {
+    display: none !important;
+  }
+
+  .print-sheet .table-wrapper {
+    overflow: visible !important;
+    container-type: normal !important;
   }
 
   .print-break-inside-avoid {

@@ -597,7 +597,7 @@ export function buildReportHtml(snapshot) {
         <div class="crest">SD</div>
         <div>
           <div class="brand-name">SD Consulting</div>
-          <div class="brand-tag">Property Portfolio Advisory &amp; Asset Management</div>
+          <div class="brand-tag">Property Management/Advisory</div>
         </div>
       </div>
       <div class="doc-meta">
@@ -699,7 +699,7 @@ export function buildReportHtml(snapshot) {
       Prepared exclusively for ${esc(customer.name)} (${esc(customer.customer_code)}) for ${esc(statement.period_label)}.
     </div>
     <div class="signoff">
-      <div class="seal-lbl">Certified Portfolio Statement</div>
+      <div class="seal-lbl">Certified Statement</div>
       <strong>${esc(advisorName)}</strong>
       <span>Issued ${esc(issueDate)}</span>
     </div>
