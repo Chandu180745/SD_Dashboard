@@ -165,6 +165,34 @@ function applyPrintCloneStyles(clonedDoc: Document, clonedElement: HTMLElement):
   clonedDoc.documentElement.dataset.theme = 'light';
   clonedDoc.documentElement.dataset.brandTheme = brandKey;
 
+  // Snapshot loaded same-origin <link> stylesheets into inline <style> so html2canvas
+  // never falls back to unstyled Times New Roman if network/CDN asset hashes change.
+  const inlinedCssParts: string[] = [];
+  const inlinedHrefs = new Set<string>();
+  for (const sheet of Array.from(document.styleSheets)) {
+    if (!(sheet.ownerNode instanceof HTMLLinkElement) || !sheet.href) continue;
+    try {
+      const rulesText = Array.from(sheet.cssRules)
+        .map((r) => r.cssText)
+        .join('\n');
+      if (rulesText) {
+        inlinedCssParts.push(rulesText);
+        inlinedHrefs.add(sheet.href);
+      }
+    } catch {
+      // Cross-origin stylesheets (e.g. Google Fonts) cannot be read via cssRules
+    }
+  }
+
+  if (inlinedCssParts.length > 0) {
+    clonedDoc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]').forEach((link) => {
+      if (inlinedHrefs.has(link.href)) link.remove();
+    });
+    const inlinedStyle = clonedDoc.createElement('style');
+    inlinedStyle.textContent = inlinedCssParts.join('\n');
+    clonedDoc.head.appendChild(inlinedStyle);
+  }
+
   const style = clonedDoc.createElement('style');
   style.textContent = buildPrintCloneCss(brandKey);
   clonedDoc.head.appendChild(style);
